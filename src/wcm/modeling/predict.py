@@ -15,6 +15,7 @@ Outputs:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import time
@@ -53,6 +54,7 @@ class ProjectionRequest:
     pitch_multiplier_override: float | None = None
     dead_rubber: bool = False
     is_day_night_or_night: bool = False
+    crex_fallback_used: bool = False
     bookmaker_line: float | None = None
     bookmaker_over_odds: float | None = None
     bookmaker_under_odds: float | None = None
@@ -106,12 +108,32 @@ class ProjectionResult:
     phase_projections: dict[str, float]
     ou_curve: list[LineProbability]
     market_eval: MarketEvaluation | None = None
+    confidence_level: str = "high"     # "high" | "medium" | "low"
+    confidence_flags: list[str] = field(default_factory=list)
+    missing_players_meta: list[str] = field(default_factory=list)
     elapsed_ms: float = 0.0
     notes: list[str] = field(default_factory=list)
 
     def to_payload(self) -> dict[str, Any]:
         """Convert to JSON-serializable payload consumed by `wcm.output.publisher`."""
         return asdict(self)
+
+
+def _find_missing_players_meta(players_meta_csv: Path, xi_players: list[str]) -> list[str]:
+    """Return confirmed XI players missing from `players_meta.csv` or lacking hand/style tags."""
+    if not xi_players:
+        return []
+    known: set[str] = set()
+    if players_meta_csv.exists():
+        lines = [ln for ln in players_meta_csv.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        if lines:
+            for row in csv.DictReader(lines):
+                name = (row.get("player_name") or "").strip().lower()
+                hand = (row.get("batting_hand") or "").strip()
+                style = (row.get("bowling_style") or "").strip()
+                if name and (hand or style):
+                    known.add(name)
+    return [p for p in xi_players if p.strip().lower() not in known]
 
 
 def _lookup_player_batting_offset(features: AggregatedFeatures, batting_xi: list[str], fmt: str) -> float:
@@ -289,6 +311,28 @@ def predict_innings1(
     sd = round(sd, 1)
 
     notes: list[str] = []
+    confidence_flags: list[str] = []
+
+    if resolved_venue.venue_weight < 0.70:
+        confidence_flags.append("venue_fallback")
+    missing_meta = _find_missing_players_meta(
+        config.resolve_path("players_meta_csv"),
+        list(dict.fromkeys(req.batting_xi + req.bowling_xi)),
+    )
+    if missing_meta:
+        confidence_flags.append("missing_players_meta")
+        notes.append(f"Missing players_meta.csv tags for {len(missing_meta)} XI player(s).")
+    if req.crex_fallback_used:
+        confidence_flags.append("crex_fallback")
+        notes.append("Crex unavailable (401/403/timeout): using Cricsheet + Open-Meteo + manual XI.")
+
+    if len(confidence_flags) >= 2:
+        confidence_level = "low"
+    elif len(confidence_flags) == 1:
+        confidence_level = "medium"
+    else:
+        confidence_level = "high"
+
     if wx.rain_delay_warning:
         notes.append("Rain/damp warning: possible shortened match — monitor DLS/overs.")
     if wx.dew_flag:
@@ -368,6 +412,9 @@ def predict_innings1(
         phase_projections=phase_proj,
         ou_curve=ou_curve,
         market_eval=market_eval,
+        confidence_level=confidence_level,
+        confidence_flags=confidence_flags,
+        missing_players_meta=missing_meta,
         elapsed_ms=elapsed_ms,
         notes=notes,
     )
@@ -384,6 +431,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--pitch-archetype", default="neutral")
     p.add_argument("--dead-rubber", action="store_true")
     p.add_argument("--day-night", action="store_true")
+    p.add_argument("--crex-fallback", action="store_true", help="Mark that Crex fell back (401/403/timeout)")
     p.add_argument("--line", type=float, default=None)
     p.add_argument("--over-odds", type=float, default=None)
     p.add_argument("--under-odds", type=float, default=None)
@@ -407,6 +455,7 @@ def main() -> None:
         pitch_archetype=args.pitch_archetype,
         dead_rubber=args.dead_rubber,
         is_day_night_or_night=args.day_night,
+        crex_fallback_used=args.crex_fallback,
         bookmaker_line=args.line,
         bookmaker_over_odds=args.over_odds,
         bookmaker_under_odds=args.under_odds,

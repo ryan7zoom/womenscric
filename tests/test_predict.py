@@ -65,6 +65,7 @@ def test_predict_innings1_fast_and_clamps_pitch_override(tmp_path) -> None:
         pitch_multiplier_override=1.25,  # should be clamped to 1.08
         dead_rubber=True,
         is_day_night_or_night=True,
+        crex_fallback_used=True,
         bookmaker_line=154.5,
         bookmaker_over_odds=1.91,
         bookmaker_under_odds=1.91,
@@ -75,6 +76,8 @@ def test_predict_innings1_fast_and_clamps_pitch_override(tmp_path) -> None:
     assert res.pitch_multiplier_applied == 1.08
     assert res.dew_flag is True
     assert res.dead_rubber is True
+    assert "crex_fallback" in res.confidence_flags
+    assert res.confidence_level in {"high", "medium", "low"}
     assert "5 overs" in res.phase_projections
     assert "10 overs" in res.phase_projections
     assert "15 overs" in res.phase_projections
@@ -87,3 +90,4 @@ def test_predict_innings1_fast_and_clamps_pitch_override(tmp_path) -> None:
     html_text = html_path.read_text(encoding="utf-8")
     assert "Over / Under Fair Odds" in html_text
     assert "Market Check" in html_text
+    assert "CONF:" in html_text

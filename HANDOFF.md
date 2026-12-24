@@ -13,10 +13,19 @@ Last updated: 2026-12-24
   - `odds.py` (vig removal, flat/quarter-Kelly staking, CLV log), `providers/interfaces.py` (paid-feed protocols only)
 - **Module 2 Feature, Validation & Stage 2 Engine (`src/wcm/`)**:
   - `features/venue_fallback.py` — Hierarchical new-ground fallback (Venue → Country → Region → Global format average) with shrinkage blend and `1.10x–1.15x` variance-band inflation read from `settings.yaml`.
-  - `features/aggregator.py` — Recency-weighted & league-weighted feature aggregator saving compressed Parquet tables strictly partitioned by format (`data/processed/t20/` vs `data/processed/odi/`): player batting/bowling ratings + opponent-tier splits (`top`/`similar`/`bottom`), `#1-#5` vs `#6-#8` batting depth, team & bowler extras, phase scoring/wicket rates (`T20: 1-6, 7-15, 16-20`; `ODI: 1-10, 11-40, 41-50`), and opponent-adjusted venue profiles with separate 2nd-innings reference average.
-  - `modeling/backtest.py` — Chronological out-of-sample MAE validation holding back the most recent 120 T20I and 100 ODI matches with zero leakage; saves plain-English report to `data/processed/backtest_report.json`.
-  - `modeling/predict.py` — `< 2s` Stage 2 post-toss CLI & engine combining cached baselines, fielding penalty, Open-Meteo weather + dew flag, clamped pitch override (`[0.92, 1.08]`), dead-rubber flag, O/U probability curve, 5/10/15-over phase lines, vig-removed fair decimal odds, and flat/quarter-Kelly staking.
-  - `output/publisher.py` — Updated mobile-first HTML/JSON dashboard rendering O/U fair odds, vig-removed market check, stake signal, notes/warnings, and runtime.
+  - `features/aggregator.py` — Recency-weighted & league-weighted feature aggregator saving compressed Parquet tables strictly partitioned by format (`data/processed/t20/` vs `data/processed/odi/`).
+  - `modeling/backtest.py` — Chronological out-of-sample MAE validation holding back the most recent 120 T20I and 100 ODI matches (`data/processed/backtest_report.json`).
+  - `modeling/predict.py` — `< 2s` Stage 2 post-toss CLI & engine.
+- **Module 3 Live Ingestion, Calibration & Hardening (`src/wcm/`)**:
+  - `ingestion/cricsheet_live.py` — Incremental ETag/Last-Modified downloader for all T20 & ODI Cricsheet ZIP feeds, permanent cache download of `people.csv`, non-destructive join into `data/seeds/players_meta.csv` (never overwrites manual `batting_hand`/`bowling_style`/`primary_role`), unmatched active-player audit, and CLI entry point (`--dry-run`, `--formats`, `--limit-per-feed`, `--write-people-back`).
+  - `modeling/calibrate.py` — Zero-leakage chronological audit (`max(train_date) <= min(test_date)` and disjoint `match_id`s), Over/Under calibration (`over_hit_rate` vs `50%`, `one_sigma_coverage` vs `68.3%`), and non-mutating tuning recommendations saved to `data/processed/calibration_report.json`.
+  - **Stage 2 Confidence Flags (`predict.py` & `publisher.py`)**:
+    - `confidence_level`: `high` (0 flags), `medium` (1 flag), `low` (2+ flags)
+    - `confidence_flags`:
+      - `venue_fallback` — venue shrinkage weight `< 0.70`
+      - `missing_players_meta` — confirmed XI player missing from `players_meta.csv` or lacking hand/style tags (`missing_players_meta` list included)
+      - `crex_fallback` — optional Crex enrichment fell back due to 401/403/timeout (`--crex-fallback` CLI flag / `crex_fallback_used=True`)
+    - Mobile-friendly badge & flag pills rendered cleanly in `dist/index.html` and `dist/latest.json`.
 - **CI / Automation (`.github/workflows/`)**:
   - `stage1_nightly_update.yml` — Nightly ETag/Last-Modified Cricsheet sync + Open-Meteo prefetch
   - `stage2_prematch_run.yml` — Wired directly to `wcm.modeling.predict.predict_innings1` + private `dist/` artifact + optional Telegram push
@@ -24,19 +33,19 @@ Last updated: 2026-12-24
 ## Cache Artifacts
 
 - `data/processed/wcm_cache.sqlite` — SQLite ETag/Last-Modified metadata
+- `data/cache/permanent/people.csv` — Cached Cricsheet player ID register
 - `data/processed/{t20,odi}/*.parquet` + `global_summary.json` — Compressed Snappy Parquet feature caches
 - `data/processed/backtest_report.json` — Out-of-sample MAE validation report
-- `data/cache/{permanent,medium_ttl,short_ttl}/` — Multi-tier JSON cache
-- `dist/{index.html,latest.json}` — Private mobile-first output card (gitignored)
+- `data/processed/calibration_report.json` — Leakage audit & non-mutating calibration recommendations
+- `dist/{index.html,latest.json}` — Compact private mobile-first output card (gitignored)
 
 ## Test Status
 
-- Passing: `13/13` (`test_cache.py`, `test_odds.py`, `test_cricsheet_parser.py`, `test_weather.py`, `test_venue_fallback.py`, `test_aggregator.py`, `test_backtest.py`, `test_predict.py`)
+- Passing: `17/17` (`test_cache.py`, `test_odds.py`, `test_cricsheet_parser.py`, `test_weather.py`, `test_venue_fallback.py`, `test_aggregator.py`, `test_backtest.py`, `test_predict.py`, `test_cricsheet_live.py`, `test_calibrate.py`)
 - Failing: None
 
-## Next Task (Module 3 / Live Data Calibration)
+## Next Task
 
-1. Run Stage 1 live download against Cricsheet ZIP archives (`t20s_female_json.zip`, `odis_female_json.zip`, WBBL, WPL, Hundred, CEC, RHFT, ECB WODC) to populate `data/processed/{t20,odi}/*.parquet`.
-2. Join Cricsheet `people.csv` into `data/seeds/players_meta.csv` for handedness/role/bowling-style enrichment.
-3. Run `run_and_save_backtest_report` on real holdouts (120 T20I / 100 ODI) to inspect baseline MAE before tuning coefficients.
-4. Optionally add a Stage 1 step that rebuilds Parquet caches automatically whenever any archive returns `updated=True`.
+1. Run live Cricsheet sync (`python -m wcm.ingestion.cricsheet_live --write-people-back`) on a networked run (or via GitHub Actions `stage1_nightly_update.yml`) to populate `data/raw/*.zip`, `people.csv`, and `data/processed/{t20,odi}/*.parquet`.
+2. Run `calibrate.run_and_save_calibration_report` on the real holdouts (120 T20I / 100 ODI) and review `data/processed/calibration_report.json` before manually adjusting any config values.
+3. Fill missing active player handedness/bowling-style rows reported in `unmatched_active_players` into `data/seeds/players_meta.csv`.

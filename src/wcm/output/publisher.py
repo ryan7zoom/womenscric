@@ -29,6 +29,14 @@ def write_static_bundle(payload: dict[str, Any], dist_dir: Path | str) -> tuple[
     weather = html.escape(str(payload.get("weather_label", "Sunny/Dry")))
     elapsed_ms = payload.get("elapsed_ms", "")
     fallback_note = html.escape(str(payload.get("venue_fallback_note", "")))
+    confidence = str(payload.get("confidence_level", "high")).lower()
+    confidence_flags = payload.get("confidence_flags") or []
+    conf_color = {"high": "#22c55e", "medium": "#f59e0b", "low": "#ef4444"}.get(confidence, "#94a3b8")
+    conf_badge = f"<span class='badge' style='background:{conf_color};margin-left:6px;'>CONF: {html.escape(confidence.upper())}</span>"
+    flags_line = ""
+    if confidence_flags:
+        joined = ", ".join(html.escape(str(f)) for f in confidence_flags)
+        flags_line = f"<div class='meta' style='margin-top:6px;color:#fcd34d;'>Flags: {joined}</div>"
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     phases_rows = ""
@@ -102,9 +110,10 @@ def write_static_bundle(payload: dict[str, Any], dist_dir: Path | str) -> tuple[
 </head>
 <body>
   <main class="card">
-    <span class="badge">{fmt}</span>
+    <span class="badge">{fmt}</span>{conf_badge}
     <h1>{title}</h1>
     <div class="meta">{venue} &bull; {weather}</div>
+    {flags_line}
     <div class="kpi">
       <div><div class="val">{html.escape(str(mean))}</div><div class="lbl">Proj 1st Inn Total</div></div>
       <div><div class="val">&plusmn;{html.escape(str(sd))}</div><div class="lbl">Std Dev</div></div>
