@@ -128,10 +128,30 @@ def _send_telegram(text: str) -> None:
         pass
 
 
+def _parse_user_date(raw_date: str) -> tuple[str, str, datetime]:
+    """Parse DD-MM-YYYY or YYYY-MM-DD (blank = today UTC).
+
+    Returns (iso_yyyy_mm_dd, display_dd_mm_yyyy, naive_datetime).
+    """
+    cleaned = (raw_date or "").strip()
+    if not cleaned:
+        dt = datetime.now(timezone.utc).replace(tzinfo=None)
+        return dt.strftime("%Y-%m-%d"), dt.strftime("%d-%m-%Y"), dt
+    for fmt in ("%d-%m-%Y", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(cleaned, fmt)
+            return dt.strftime("%Y-%m-%d"), dt.strftime("%d-%m-%Y"), dt
+        except ValueError:
+            continue
+    # Safe fallback to today UTC if input format is unexpected
+    dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    return dt.strftime("%Y-%m-%d"), dt.strftime("%d-%m-%Y"), dt
+
+
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Standalone Women's Cricket 1st-Innings Predictor")
     p.add_argument("--format", dest="match_format", choices=["t20i", "odi"], required=True)
-    p.add_argument("--date", nargs="?", const="", default="", help="Optional YYYY-MM-DD (defaults to today UTC)")
+    p.add_argument("--date", nargs="?", const="", default="", help="Optional DD-MM-YYYY or YYYY-MM-DD (defaults to today UTC)")
     p.add_argument("--venue", nargs="?", const="auto", default="auto", help="Optional venue name (blank or 'auto' uses era fallback)")
     p.add_argument("--batting-first", required=True)
     p.add_argument("--bowling-first", required=True)
@@ -142,8 +162,7 @@ def _parse_args() -> argparse.Namespace:
 def main() -> None:
     args = _parse_args()
     fmt = "t20" if args.match_format == "t20i" else "odi"
-    match_date = (args.date or "").strip() or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    target_dt = _parse_date(match_date) or datetime.now(timezone.utc).replace(tzinfo=None)
+    match_date, display_date, target_dt = _parse_user_date(args.date)
 
     cfg = load_config()
     scope = TeamScopeConfig.from_config(cfg)
@@ -227,14 +246,20 @@ def main() -> None:
         model_label = "ODI Locked Winner (RPO + 365d Era + Two-Step + 0.5x Elo/Bowling/Venue)"
 
     pred_rounded = round(float(pred_total), 1)
+    mae_band = 23.8 if fmt == "t20" else 43.6
+    range_low = round(pred_rounded - mae_band, 1)
+    range_high = round(pred_rounded + mae_band, 1)
+    range_label = f"`{range_low}` to `{range_high}` runs (`±{mae_band}`)"
+
     summary_md = "\n".join([
         f"### Women's {args.match_format.upper()} — 1st-Innings Projection",
         "",
         "| Field | Value |",
         "| :--- | :--- |",
         f"| **Match** | **{args.batting_first}** (bat 1st) vs **{args.bowling_first}** |",
-        f"| **Date** | `{match_date}` |",
+        f"| **Date** | `{display_date}` |",
         f"| **Predicted 1st-Innings Total** | **`{pred_rounded}` runs** |",
+        f"| **± MAE Ballpark Range** | {range_label} |",
         f"| **365-Day Era Average** | `{era_avg_365:.1f}` runs |",
         f"| **Past-Only Elo** | {args.batting_first}: `{bat_elo}` vs {args.bowling_first}: `{bowl_elo}` |",
         f"| **Venue Status** | {venue_status} |",
@@ -245,15 +270,17 @@ def main() -> None:
 
     print(summary_md)
 
-    step_summary = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
     if step_summary:
-        with open(step_summary, "a", encoding="utf-8") as fh:
+        with open(step_summary, mode="a", encoding="utf-8") as fh:
             fh.write(summary_md + "\n")
+            fh.flush()
 
     telegram_text = (
         f"Women's {args.match_format.upper()} 1st-Innings Total\n"
-        f"{args.batting_first} (bat 1st) vs {args.bowling_first} ({match_date})\n"
+        f"{args.batting_first} (bat 1st) vs {args.bowling_first} ({display_date})\n"
         f"Predicted Total: {pred_rounded} runs\n"
+        f"Ballpark Range: {range_low} to {range_high} (±{mae_band})\n"
         f"365d Era Avg: {era_avg_365:.1f} runs\n"
         f"Elo: {args.batting_first} {bat_elo} vs {args.bowling_first} {bowl_elo}\n"
         f"Venue: {venue_status}\n"

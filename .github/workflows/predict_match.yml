@@ -56,7 +56,7 @@ on:
         type: string
         default: ""
       date:
-        description: "Match date YYYY-MM-DD (leave blank for today UTC)"
+        description: "Match date DD-MM-YYYY (or YYYY-MM-DD; blank = today UTC)"
         required: false
         type: string
         default: ""
@@ -93,10 +93,15 @@ jobs:
           INPUT_VENUE: ${{ github.event.inputs.venue }}
           INPUT_DATE: ${{ github.event.inputs.date }}
         run: |
+          TMP_OUT=$(mktemp)
           python scripts/run_single_prediction.py \
             --format "$INPUT_FORMAT" \
             --batting-first "$INPUT_BATTING_FIRST" \
             --bowling-first "$INPUT_BOWLING_FIRST" \
             --pitch-note "$INPUT_PITCH_NOTE" \
             --venue "${INPUT_VENUE:-auto}" \
-            --date "$INPUT_DATE"
+            --date "$INPUT_DATE" | tee "$TMP_OUT"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ ! -s "$GITHUB_STEP_SUMMARY" ]; then
+            cat "$TMP_OUT" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$TMP_OUT"
