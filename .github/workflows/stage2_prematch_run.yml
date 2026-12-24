@@ -21,6 +21,16 @@ on:
         description: "Venue name (matches venues_geo.csv)"
         required: true
         type: string
+      batting_xi:
+        description: "Comma-separated confirmed batting XI"
+        required: false
+        type: string
+        default: ""
+      bowling_xi:
+        description: "Comma-separated confirmed bowling XI"
+        required: false
+        type: string
+        default: ""
       pitch_archetype:
         description: "Optional pitch archetype override"
         required: false
@@ -32,6 +42,26 @@ on:
         required: false
         type: boolean
         default: false
+      day_night:
+        description: "Night / Day-Night match (enables dew flag)"
+        required: false
+        type: boolean
+        default: false
+      bookmaker_line:
+        description: "Optional 1st-innings Over/Under line"
+        required: false
+        type: string
+        default: ""
+      over_odds:
+        description: "Optional decimal odds for Over"
+        required: false
+        type: string
+        default: ""
+      under_odds:
+        description: "Optional decimal odds for Under"
+        required: false
+        type: string
+        default: ""
       send_telegram:
         description: "Send summary card to private Telegram bot"
         required: false
@@ -66,7 +96,7 @@ jobs:
           restore-keys: |
             wcm-cache-${{ runner.os }}-
 
-      - name: Generate private mobile output (placeholder wired to Module 1)
+      - name: Run Stage 2 Post-Toss Projection (< 2s)
         env:
           PYTHONPATH: src
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -75,37 +105,60 @@ jobs:
           INPUT_BATTING_TEAM: ${{ github.event.inputs.batting_team }}
           INPUT_BOWLING_TEAM: ${{ github.event.inputs.bowling_team }}
           INPUT_VENUE: ${{ github.event.inputs.venue }}
+          INPUT_BATTING_XI: ${{ github.event.inputs.batting_xi }}
+          INPUT_BOWLING_XI: ${{ github.event.inputs.bowling_xi }}
           INPUT_PITCH_ARCHETYPE: ${{ github.event.inputs.pitch_archetype }}
           INPUT_DEAD_RUBBER: ${{ github.event.inputs.dead_rubber }}
+          INPUT_DAY_NIGHT: ${{ github.event.inputs.day_night }}
+          INPUT_LINE: ${{ github.event.inputs.bookmaker_line }}
+          INPUT_OVER_ODDS: ${{ github.event.inputs.over_odds }}
+          INPUT_UNDER_ODDS: ${{ github.event.inputs.under_odds }}
           INPUT_SEND_TELEGRAM: ${{ github.event.inputs.send_telegram }}
         run: |
           python - <<'PY'
           import os
+          from wcm.modeling.predict import ProjectionRequest, predict_innings1
           from wcm.output.publisher import send_telegram_message, write_static_bundle
 
-          payload = {
-              "match_label": f"{os.environ['INPUT_BATTING_TEAM']} vs {os.environ['INPUT_BOWLING_TEAM']}",
-              "match_format": os.environ["INPUT_MATCH_FORMAT"],
-              "venue": os.environ["INPUT_VENUE"],
-              "weather_label": "See Stage 1 cache / Open-Meteo",
-              "innings1_mean": "TBD (Module 2)",
-              "innings1_sd": "TBD",
-              "phase_projections": {
-                  "5 overs": "TBD",
-                  "10 overs": "TBD",
-                  "15 overs": "TBD",
-              },
-              "pitch_archetype": os.environ.get("INPUT_PITCH_ARCHETYPE", "neutral"),
-              "dead_rubber": os.environ.get("INPUT_DEAD_RUBBER", "false"),
-          }
+          def _opt_float(key: str):
+              val = os.environ.get(key, "").strip()
+              return float(val) if val else None
+
+          bat_xi = [p.strip() for p in os.environ.get("INPUT_BATTING_XI", "").split(",") if p.strip()]
+          bowl_xi = [p.strip() for p in os.environ.get("INPUT_BOWLING_XI", "").split(",") if p.strip()]
+
+          req = ProjectionRequest(
+              match_format=os.environ["INPUT_MATCH_FORMAT"],
+              batting_team=os.environ["INPUT_BATTING_TEAM"],
+              bowling_team=os.environ["INPUT_BOWLING_TEAM"],
+              batting_xi=bat_xi,
+              bowling_xi=bowl_xi,
+              venue=os.environ["INPUT_VENUE"],
+              pitch_archetype=os.environ.get("INPUT_PITCH_ARCHETYPE", "neutral"),
+              dead_rubber=os.environ.get("INPUT_DEAD_RUBBER", "false").lower() == "true",
+              is_day_night_or_night=os.environ.get("INPUT_DAY_NIGHT", "false").lower() == "true",
+              bookmaker_line=_opt_float("INPUT_LINE"),
+              bookmaker_over_odds=_opt_float("INPUT_OVER_ODDS"),
+              bookmaker_under_odds=_opt_float("INPUT_UNDER_ODDS"),
+          )
+          res = predict_innings1(req)
+          payload = res.to_payload()
           json_path, html_path = write_static_bundle(payload, "dist")
-          print(f"Wrote {json_path} and {html_path}")
+          print(f"Wrote {json_path} and {html_path} in {res.elapsed_ms} ms")
+
           if os.environ.get("INPUT_SEND_TELEGRAM", "false").lower() == "true":
-              sent = send_telegram_message(
-                  f"[{payload['match_format'].upper()}] {payload['match_label']} @ {payload['venue']}\n"
-                  f"Pitch: {payload['pitch_archetype']} | Dead rubber: {payload['dead_rubber']}"
+              phases = " | ".join(f"{k}: {v}" for k, v in res.phase_projections.items())
+              msg = (
+                  f"[{res.match_format.upper()}] {res.match_label} @ {res.venue}\n"
+                  f"Proj 1st Inn: {res.innings1_mean} ± {res.innings1_sd} ({res.weather_label})\n"
+                  f"{phases}"
               )
-              print(f"Telegram push sent: {sent}")
+              if res.market_eval is not None:
+                  msg += (
+                      f"\nLine {res.market_eval.line}: {res.market_eval.recommended_side.upper()} "
+                      f"(edge {res.market_eval.edge_pct:+.1%}, stake {res.market_eval.recommended_stake_pct:.2%})"
+                  )
+              print(f"Telegram push sent: {send_telegram_message(msg)}")
           PY
 
       - name: Upload private HTML/JSON dashboard artifact
