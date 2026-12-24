@@ -14,17 +14,23 @@ venv/
 credentials.json
 service_account.json
 
-# Large/ephemeral caches (permanent archives tracked or restored via actions/cache / Releases)
+# Keep required Cricsheet archives for standalone GitHub Actions inference
 data/raw/*.zip
+!data/raw/w_t20i.zip
+!data/raw/w_odi.zip
+!data/raw/wbbl.zip
+!data/raw/wpl.zip
+!data/raw/w_hundred.zip
 data/raw/extracted/
+
+# Local scratch logs, temp caches, and large generated artifacts
 data/cache/short_ttl/
 data/cache/medium_ttl/
-data/processed/*.parquet
+data/cache/open_meteo_archive/
+data/logs/
 data/processed/*.sqlite*
 data/processed/*.db*
 logs/
-
-# Private output artifacts (generated in CI / published to private repo branch or Telegram)
 dist/
 
 # OS / IDE

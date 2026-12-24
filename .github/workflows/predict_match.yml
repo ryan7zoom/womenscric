@@ -1,0 +1,102 @@
+name: "Predict Match (Manual)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "Match format"
+        required: true
+        type: choice
+        default: t20i
+        options:
+          - t20i
+          - odi
+      batting_first:
+        description: "Team batting 1st"
+        required: true
+        type: choice
+        options:
+          - Australia
+          - Bangladesh
+          - England
+          - India
+          - Ireland
+          - New Zealand
+          - Pakistan
+          - South Africa
+          - Sri Lanka
+          - West Indies
+      bowling_first:
+        description: "Team bowling 1st"
+        required: true
+        type: choice
+        options:
+          - Australia
+          - Bangladesh
+          - England
+          - India
+          - Ireland
+          - New Zealand
+          - Pakistan
+          - South Africa
+          - Sri Lanka
+          - West Indies
+      pitch_note:
+        description: "Manual pitch context label (no run adjustment applied)"
+        required: true
+        type: choice
+        default: balanced
+        options:
+          - balanced
+          - slow
+          - flat
+      venue:
+        description: "Venue name (leave blank if unknown or new)"
+        required: false
+        type: string
+        default: ""
+      date:
+        description: "Match date YYYY-MM-DD (leave blank for today UTC)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install minimal packages
+        run: pip install numpy requests PyYAML pandas pyarrow
+
+      - name: Run standalone 1st-innings prediction
+        env:
+          PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_FORMAT: ${{ github.event.inputs.format }}
+          INPUT_BATTING_FIRST: ${{ github.event.inputs.batting_first }}
+          INPUT_BOWLING_FIRST: ${{ github.event.inputs.bowling_first }}
+          INPUT_PITCH_NOTE: ${{ github.event.inputs.pitch_note }}
+          INPUT_VENUE: ${{ github.event.inputs.venue }}
+          INPUT_DATE: ${{ github.event.inputs.date }}
+        run: |
+          python scripts/run_single_prediction.py \
+            --format "$INPUT_FORMAT" \
+            --batting-first "$INPUT_BATTING_FIRST" \
+            --bowling-first "$INPUT_BOWLING_FIRST" \
+            --pitch-note "$INPUT_PITCH_NOTE" \
+            --venue "${INPUT_VENUE:-auto}" \
+            --date "$INPUT_DATE"
