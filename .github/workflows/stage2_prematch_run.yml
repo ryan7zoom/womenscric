@@ -47,6 +47,16 @@ on:
         required: false
         type: boolean
         default: false
+      top_teams_only:
+        description: "Flag/annotate top-10 international team scope"
+        required: false
+        type: boolean
+        default: true
+      apply_calibration_bias:
+        description: "Opt-in: apply recommended_bias_offset from calibration_report.json"
+        required: false
+        type: boolean
+        default: false
       bookmaker_line:
         description: "Optional 1st-innings Over/Under line"
         required: false
@@ -110,6 +120,8 @@ jobs:
           INPUT_PITCH_ARCHETYPE: ${{ github.event.inputs.pitch_archetype }}
           INPUT_DEAD_RUBBER: ${{ github.event.inputs.dead_rubber }}
           INPUT_DAY_NIGHT: ${{ github.event.inputs.day_night }}
+          INPUT_TOP_TEAMS_ONLY: ${{ github.event.inputs.top_teams_only }}
+          INPUT_APPLY_BIAS: ${{ github.event.inputs.apply_calibration_bias }}
           INPUT_LINE: ${{ github.event.inputs.bookmaker_line }}
           INPUT_OVER_ODDS: ${{ github.event.inputs.over_odds }}
           INPUT_UNDER_ODDS: ${{ github.event.inputs.under_odds }}
@@ -137,12 +149,14 @@ jobs:
               pitch_archetype=os.environ.get("INPUT_PITCH_ARCHETYPE", "neutral"),
               dead_rubber=os.environ.get("INPUT_DEAD_RUBBER", "false").lower() == "true",
               is_day_night_or_night=os.environ.get("INPUT_DAY_NIGHT", "false").lower() == "true",
+              apply_calibration_bias=os.environ.get("INPUT_APPLY_BIAS", "false").lower() == "true",
               bookmaker_line=_opt_float("INPUT_LINE"),
               bookmaker_over_odds=_opt_float("INPUT_OVER_ODDS"),
               bookmaker_under_odds=_opt_float("INPUT_UNDER_ODDS"),
           )
           res = predict_innings1(req)
           payload = res.to_payload()
+          payload["top_teams_only"] = os.environ.get("INPUT_TOP_TEAMS_ONLY", "true").lower() == "true"
           json_path, html_path = write_static_bundle(payload, "dist")
           print(f"Wrote {json_path} and {html_path} in {res.elapsed_ms} ms")
 

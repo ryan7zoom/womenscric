@@ -205,3 +205,73 @@ def build_top_team_unmatched_queue(
         if len(queue) >= limit:
             break
     return queue
+
+
+def seed_unmatched_player_stubs(
+    queue: list[dict[str, object]],
+    people_csv_path: Path | str,
+    players_meta_path: Path | str,
+    limit: int = 25,
+    write_back: bool = False,
+) -> dict[str, int]:
+    """Safely append blank stub rows for top unmatched players WITHOUT overwriting manual tags.
+
+    Rules:
+    - If a `player_name` already exists in `players_meta.csv`, it is completely untouched.
+    - New stub rows populate `player_id` and `key_cricinfo` from `people.csv` (when found)
+      and leave `batting_hand`, `bowling_style`, and `primary_role` empty for manual tagging.
+    """
+    people_by_name: dict[str, dict[str, str]] = {}
+    p_path = Path(people_csv_path)
+    if p_path.exists():
+        with p_path.open("r", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                name = (row.get("name") or "").strip().lower()
+                if name:
+                    people_by_name[name] = row
+
+    meta_path = Path(players_meta_path)
+    comments: list[str] = []
+    existing_rows: list[dict[str, str]] = []
+    if meta_path.exists():
+        lines = meta_path.read_text(encoding="utf-8").splitlines()
+        comments = [ln for ln in lines if ln.lstrip().startswith("#")]
+        data_lines = [ln for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
+        if data_lines:
+            existing_rows = [
+                {col: (r.get(col) or "").strip() for col in EXTENDED_META_COLUMNS}
+                for r in csv.DictReader(data_lines)
+            ]
+
+    existing_names = {r["player_name"].strip().lower() for r in existing_rows if r.get("player_name")}
+    added = 0
+    for item in queue[:limit]:
+        name = str(item.get("player_name") or "").strip()
+        if not name or name.lower() in existing_names:
+            continue
+        reg = people_by_name.get(name.lower()) or {}
+        existing_rows.append(
+            {
+                "player_id": (reg.get("identifier") or "").strip(),
+                "key_cricinfo": (reg.get("key_cricinfo") or "").strip(),
+                "player_name": name,
+                "full_name": "",
+                "country": "",
+                "batting_hand": "",
+                "bowling_style": "",
+                "primary_role": "",
+            }
+        )
+        existing_names.add(name.lower())
+        added += 1
+
+    if write_back and added > 0:
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
+        with meta_path.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=EXTENDED_META_COLUMNS)
+            writer.writeheader()
+            for comment in comments:
+                fh.write(f"{comment}\n")
+            writer.writerows(existing_rows)
+
+    return {"existing_before": len(existing_rows) - added, "stubs_added": added, "total_after": len(existing_rows)}

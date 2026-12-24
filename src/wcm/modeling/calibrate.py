@@ -32,7 +32,12 @@ from wcm.enrichment.weather import VenueGeo, load_venues_geo
 from wcm.features.team_scope import TeamScopeConfig, filter_innings_by_scope
 from wcm.features.venue_fallback import FallbackConfig, resolve_venue_baseline
 from wcm.ingestion.cricsheet import InningsSummary
-from wcm.modeling.backtest import _build_training_lookup, _compute_country_region_avgs
+from wcm.modeling.backtest import (
+    DEFAULT_RECENCY_HALF_LIFE_DAYS,
+    _build_training_lookup,
+    _compute_country_region_avgs,
+    _compute_recency_weights,
+)
 
 
 @dataclass(frozen=True)
@@ -111,6 +116,7 @@ def calibrate_format(
     fallback_cfg: FallbackConfig | None = None,
     top_teams_only: bool = False,
     team_scope: TeamScopeConfig | None = None,
+    recency_half_life_days: float | None = None,
 ) -> FormatCalibrationResult:
     """Evaluate real holdout calibration & leakage audit for one format without mutating config."""
     fmt = "t20" if match_format.lower().startswith("t20") else "odi"
@@ -154,8 +160,11 @@ def calibrate_format(
     test_rows = inn1[-actual_holdout:]
     audit = audit_temporal_split(train_rows, test_rows)
 
-    global_mean, global_sd, venue_stats, bat_offsets, bowl_offsets = _build_training_lookup(train_rows)
-    country_avgs, region_avgs = _compute_country_region_avgs(train_rows, geo_map)
+    row_weights = _compute_recency_weights(train_rows, recency_half_life_days)
+    global_mean, global_sd, venue_stats, bat_offsets, bowl_offsets = _build_training_lookup(
+        train_rows, recency_half_life_days=recency_half_life_days
+    )
+    country_avgs, region_avgs = _compute_country_region_avgs(train_rows, geo_map, row_weights=row_weights)
 
     errors: list[float] = []
     abs_errors: list[float] = []
@@ -241,6 +250,7 @@ def run_and_save_calibration_report(
     cfg: ModelConfig | None = None,
     output_path: Path | str | None = None,
     top_teams_only: bool = False,
+    recency_half_life_days: float | None = None,
 ) -> dict[str, Any]:
     """Run separate T20I & ODI leakage audits and calibration; write JSON without touching YAML."""
     config = cfg or load_config()
@@ -250,16 +260,65 @@ def run_and_save_calibration_report(
     holdout_t20 = int(config.settings["validation"]["holdout_matches_t20i"])
     holdout_odi = int(config.settings["validation"]["holdout_matches_odi"])
 
-    report = {
+    report: dict[str, Any] = {
         "note": "Recommendations only — YAML config files are NOT mutated automatically.",
         "scope": "top_10_only" if top_teams_only else "all_teams",
+        "recency_half_life_days": recency_half_life_days,
         "t20": asdict(
-            calibrate_format(innings_summaries, "t20", holdout_t20, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope)
+            calibrate_format(
+                innings_summaries,
+                "t20",
+                holdout_t20,
+                venues_geo,
+                fb_cfg,
+                top_teams_only=top_teams_only,
+                team_scope=scope,
+                recency_half_life_days=recency_half_life_days,
+            )
         ),
         "odi": asdict(
-            calibrate_format(innings_summaries, "odi", holdout_odi, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope)
+            calibrate_format(
+                innings_summaries,
+                "odi",
+                holdout_odi,
+                venues_geo,
+                fb_cfg,
+                top_teams_only=top_teams_only,
+                team_scope=scope,
+                recency_half_life_days=recency_half_life_days,
+            )
         ),
     }
+
+    if recency_half_life_days is not None and recency_half_life_days > 0:
+        # Include unweighted before-decay comparison side-by-side
+        report["baseline_unweighted"] = {
+            "t20": asdict(
+                calibrate_format(
+                    innings_summaries,
+                    "t20",
+                    holdout_t20,
+                    venues_geo,
+                    fb_cfg,
+                    top_teams_only=top_teams_only,
+                    team_scope=scope,
+                    recency_half_life_days=None,
+                )
+            ),
+            "odi": asdict(
+                calibrate_format(
+                    innings_summaries,
+                    "odi",
+                    holdout_odi,
+                    venues_geo,
+                    fb_cfg,
+                    top_teams_only=top_teams_only,
+                    team_scope=scope,
+                    recency_half_life_days=None,
+                )
+            ),
+        }
+
     default_name = "calibration_report_top10.json" if top_teams_only else "calibration_report.json"
     dest = Path(output_path) if output_path else config.resolve_path("processed_dir") / default_name
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -278,6 +337,15 @@ def main() -> None:
         action="store_true",
         help="Restrict evaluation to top-10 vs top-10 national team matches (writes calibration_report_top10.json)",
     )
+    parser.add_argument(
+        "--recency-half-life-days",
+        type=float,
+        default=None,
+        help=(
+            f"Optional exponential recency decay half-life in days (e.g., {int(DEFAULT_RECENCY_HALF_LIFE_DAYS)}). "
+            "Includes unweighted before-decay comparison in the JSON report."
+        ),
+    )
     args = parser.parse_args()
 
     cfg = load_config()
@@ -289,7 +357,12 @@ def main() -> None:
         if zip_path.exists():
             all_summaries.extend(parse_archive_zip(feed, zip_path))
 
-    report = run_and_save_calibration_report(all_summaries, cfg=cfg, top_teams_only=args.top_teams_only)
+    report = run_and_save_calibration_report(
+        all_summaries,
+        cfg=cfg,
+        top_teams_only=args.top_teams_only,
+        recency_half_life_days=args.recency_half_life_days,
+    )
     print(json.dumps(report, indent=2))
 
 

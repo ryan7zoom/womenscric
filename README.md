@@ -35,40 +35,39 @@ python -m pytest
 # Refresh Cricsheet archives & rebuild separate T20/ODI Parquet caches
 python -m wcm.ingestion.cricsheet_live --write-people-back
 
-# Calibration & zero-leakage audit (global vs top-10 teams)
+# Calibration & zero-leakage audit (global vs top-10 teams, with optional recency decay)
 python -m wcm.modeling.calibrate
-python -m wcm.modeling.calibrate --top-teams-only
+python -m wcm.modeling.calibrate --top-teams-only --recency-half-life-days 450
 
 # Stage 2 post-toss projection (add --apply-calibration-bias only if explicitly desired)
 python -m wcm.modeling.predict --format t20i --batting-team "Australia" --bowling-team "England" --venue "North Sydney Oval" --publish
 ```
 
-## Private GitHub Remote & Actions Setup
+## GitHub Push & Workflow Verification Checklist
 
-1. **Create a private repo and push**:
-```bash
-git remote add origin https://github.com/<your-username>/womens-cricket-model.git
-git branch -M main
-git push -u origin main
-```
-*(Or using GitHub CLI: `gh repo create womens-cricket-model --private --source=. --remote=origin --push`)*
-
-2. **Add GitHub Actions Secrets** (`Settings → Secrets and variables → Actions`, or via `gh`):
-```bash
-gh secret set GOSCORER_BEARER_TOKEN
-gh secret set GOSCORER_API_VERSION
-gh secret set TELEGRAM_BOT_TOKEN
-gh secret set TELEGRAM_CHAT_ID
-```
-*(`GOSCORER_*` secrets are optional — if unset or returning 401/403/timeout, Stage 2 falls back safely to Cricsheet + Open-Meteo + manual XI.)*
-
-3. **Trigger and verify the first workflow run**:
-```bash
-gh workflow run stage1_nightly_update.yml
-gh run list --workflow=stage1_nightly_update.yml --limit 5
-gh run watch
-```
-To run a post-toss projection from your phone, open the **Actions** tab in the GitHub Mobile app → **Stage 2 - Post-Toss Projection (Mobile Dispatch)** → **Run workflow**.
+- [ ] Confirm local workspace is clean (`git status -s` returns no uncommitted changes) and tests pass (`python -m pytest`).
+- [ ] **Create a private repo and push**:
+  ```bash
+  git remote add origin https://github.com/<your-username>/womens-cricket-model.git
+  git branch -M main
+  git push -u origin main
+  ```
+  *(Or using GitHub CLI: `gh repo create womens-cricket-model --private --source=. --remote=origin --push`)*
+- [ ] **Add GitHub Actions Secrets** (`Settings → Secrets and variables → Actions`, or via `gh`):
+  ```bash
+  gh secret set GOSCORER_BEARER_TOKEN
+  gh secret set GOSCORER_API_VERSION
+  gh secret set TELEGRAM_BOT_TOKEN
+  gh secret set TELEGRAM_CHAT_ID
+  ```
+  *(`GOSCORER_*` secrets are optional — if unset or returning 401/403/timeout, Stage 2 falls back safely to Cricsheet + Open-Meteo + manual XI.)*
+- [ ] **Trigger and verify Stage 1** (night sync + Parquet rebuild):
+  ```bash
+  gh workflow run stage1_nightly_update.yml
+  gh run list --workflow=stage1_nightly_update.yml --limit 5
+  gh run watch
+  ```
+- [ ] **Verify Stage 2** from your phone: GitHub Mobile app → **Actions** → **Stage 2 - Post-Toss Projection (Mobile Dispatch)** → **Run workflow** (supports `top_teams_only` and opt-in `apply_calibration_bias`).
 
 ## Project State
 

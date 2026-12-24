@@ -1,6 +1,7 @@
 {
   "note": "Recommendations only \u2014 YAML config files are NOT mutated automatically.",
   "scope": "top_10_only",
+  "recency_half_life_days": 450.0,
   "t20": {
     "match_format": "t20",
     "holdout_requested": 120,
@@ -13,16 +14,16 @@
       "overlapping_match_ids": 0,
       "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
     },
-    "mae_model": 30.738,
-    "mae_naive_baseline": 36.423,
-    "rmse_model": 38.688,
-    "mean_bias": -16.551,
-    "over_hit_rate": 0.6917,
-    "one_sigma_coverage": 0.625,
-    "recommended_bias_offset": 16.55,
+    "mae_model": 29.611,
+    "mae_naive_baseline": 34.439,
+    "rmse_model": 37.578,
+    "mean_bias": -13.473,
+    "over_hit_rate": 0.7083,
+    "one_sigma_coverage": 0.65,
+    "recommended_bias_offset": 13.47,
     "recommended_sd_scale": 1.0,
     "recommended_shrinkage_prior": 6.0,
-    "plain_english_summary": "T20I calibration (120/120 holdout, leakage_ok=True): MAE 30.74 vs naive 36.42, bias -16.55, Over rate 69.2% (ideal 50%), 1-sigma coverage 62.5% (ideal 68.3%). Suggested (not applied): bias_offset=+16.55, sd_scale=1.00x, shrinkage_prior=6.0."
+    "plain_english_summary": "T20I calibration (120/120 holdout, leakage_ok=True): MAE 29.61 vs naive 34.44, bias -13.47, Over rate 70.8% (ideal 50%), 1-sigma coverage 65.0% (ideal 68.3%). Suggested (not applied): bias_offset=+13.47, sd_scale=1.00x, shrinkage_prior=6.0."
   },
   "odi": {
     "match_format": "odi",
@@ -36,15 +37,63 @@
       "overlapping_match_ids": 0,
       "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
     },
-    "mae_model": 59.159,
-    "mae_naive_baseline": 64.5,
-    "rmse_model": 72.227,
-    "mean_bias": -28.857,
+    "mae_model": 52.895,
+    "mae_naive_baseline": 63.337,
+    "rmse_model": 66.711,
+    "mean_bias": -20.988,
     "over_hit_rate": 0.73,
-    "one_sigma_coverage": 0.64,
-    "recommended_bias_offset": 28.86,
+    "one_sigma_coverage": 0.76,
+    "recommended_bias_offset": 20.99,
     "recommended_sd_scale": 1.0,
     "recommended_shrinkage_prior": 6.0,
-    "plain_english_summary": "ODI calibration (100/100 holdout, leakage_ok=True): MAE 59.16 vs naive 64.50, bias -28.86, Over rate 73.0% (ideal 50%), 1-sigma coverage 64.0% (ideal 68.3%). Suggested (not applied): bias_offset=+28.86, sd_scale=1.00x, shrinkage_prior=6.0."
+    "plain_english_summary": "ODI calibration (100/100 holdout, leakage_ok=True): MAE 52.89 vs naive 63.34, bias -20.99, Over rate 73.0% (ideal 50%), 1-sigma coverage 76.0% (ideal 68.3%). Suggested (not applied): bias_offset=+20.99, sd_scale=1.00x, shrinkage_prior=6.0."
+  },
+  "baseline_unweighted": {
+    "t20": {
+      "match_format": "t20",
+      "holdout_requested": 120,
+      "holdout_actual": 120,
+      "train_match_count": 573,
+      "leakage_audit": {
+        "passed": true,
+        "train_max_date": "2024-12-17",
+        "test_min_date": "2024-12-19",
+        "overlapping_match_ids": 0,
+        "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
+      },
+      "mae_model": 30.738,
+      "mae_naive_baseline": 36.423,
+      "rmse_model": 38.688,
+      "mean_bias": -16.551,
+      "over_hit_rate": 0.6917,
+      "one_sigma_coverage": 0.625,
+      "recommended_bias_offset": 16.55,
+      "recommended_sd_scale": 1.0,
+      "recommended_shrinkage_prior": 6.0,
+      "plain_english_summary": "T20I calibration (120/120 holdout, leakage_ok=True): MAE 30.74 vs naive 36.42, bias -16.55, Over rate 69.2% (ideal 50%), 1-sigma coverage 62.5% (ideal 68.3%). Suggested (not applied): bias_offset=+16.55, sd_scale=1.00x, shrinkage_prior=6.0."
+    },
+    "odi": {
+      "match_format": "odi",
+      "holdout_requested": 100,
+      "holdout_actual": 100,
+      "train_match_count": 450,
+      "leakage_audit": {
+        "passed": true,
+        "train_max_date": "2025-04-11",
+        "test_min_date": "2025-04-13",
+        "overlapping_match_ids": 0,
+        "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
+      },
+      "mae_model": 59.159,
+      "mae_naive_baseline": 64.5,
+      "rmse_model": 72.227,
+      "mean_bias": -28.857,
+      "over_hit_rate": 0.73,
+      "one_sigma_coverage": 0.64,
+      "recommended_bias_offset": 28.86,
+      "recommended_sd_scale": 1.0,
+      "recommended_shrinkage_prior": 6.0,
+      "plain_english_summary": "ODI calibration (100/100 holdout, leakage_ok=True): MAE 59.16 vs naive 64.50, bias -28.86, Over rate 73.0% (ideal 50%), 1-sigma coverage 64.0% (ideal 68.3%). Suggested (not applied): bias_offset=+28.86, sd_scale=1.00x, shrinkage_prior=6.0."
+    }
   }
 }
