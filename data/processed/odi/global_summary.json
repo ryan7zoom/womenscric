@@ -1,0 +1,10 @@
+{
+  "match_format": "odi",
+  "half_life_days": 180.0,
+  "innings_1_count": 948,
+  "innings_2_count_ref": 926,
+  "global_mean_1st": 235.34,
+  "global_sd_1st": 66.49,
+  "global_avg_2nd_ref": 199.87,
+  "global_run_rate_per_over": 5.089
+}

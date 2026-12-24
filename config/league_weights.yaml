@@ -43,7 +43,7 @@ cricsheet_sources:
       tier: regional
     - id: ecb_w_odc
       label: "ECB Women's One-Day Cup"
-      url: "https://cricsheet.org/downloads/woc_json.zip"
+      url: "https://cricsheet.org/downloads/wod_female_json.zip"
       weight: 0.60
       tier: regional
 

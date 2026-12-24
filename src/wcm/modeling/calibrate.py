@@ -252,3 +252,24 @@ def run_and_save_calibration_report(
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
+
+
+def main() -> None:
+    """CLI entry point: load cached Cricsheet ZIPs, run leakage audit & calibration."""
+    from wcm.ingestion.cricsheet import load_source_feeds, parse_archive_zip
+
+    cfg = load_config()
+    raw_dir = cfg.resolve_path("raw_dir")
+    all_summaries: list[InningsSummary] = []
+
+    for feed in load_source_feeds(cfg.league_weights):
+        zip_path = raw_dir / f"{feed.source_id}.zip"
+        if zip_path.exists():
+            all_summaries.extend(parse_archive_zip(feed, zip_path))
+
+    report = run_and_save_calibration_report(all_summaries, cfg=cfg)
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

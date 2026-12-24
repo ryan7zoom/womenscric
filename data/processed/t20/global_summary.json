@@ -1,0 +1,10 @@
+{
+  "match_format": "t20",
+  "half_life_days": 180.0,
+  "innings_1_count": 3219,
+  "innings_2_count_ref": 3177,
+  "global_mean_1st": 125.89,
+  "global_sd_1st": 41.09,
+  "global_avg_2nd_ref": 103.14,
+  "global_run_rate_per_over": 6.614
+}
