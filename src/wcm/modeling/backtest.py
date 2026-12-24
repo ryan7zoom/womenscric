@@ -19,6 +19,7 @@ import numpy as np
 
 from wcm.config import ModelConfig, load_config
 from wcm.enrichment.weather import VenueGeo, load_venues_geo
+from wcm.features.team_scope import TeamScopeConfig, filter_innings_by_scope
 from wcm.features.venue_fallback import FallbackConfig, resolve_venue_baseline
 from wcm.ingestion.cricsheet import InningsSummary
 
@@ -99,6 +100,8 @@ def run_format_backtest(
     holdout_matches: int,
     venues_geo: dict[str, VenueGeo] | None = None,
     fallback_cfg: FallbackConfig | None = None,
+    top_teams_only: bool = False,
+    team_scope: TeamScopeConfig | None = None,
 ) -> FormatBacktestResult:
     """Chronologically validate 1st-innings total MAE for a single format."""
     fmt = "t20" if match_format.lower().startswith("t20") else "odi"
@@ -106,11 +109,13 @@ def run_format_backtest(
     geo_map = venues_geo or {}
     fb_cfg = fallback_cfg or FallbackConfig()
 
+    scoped = filter_innings_by_scope(innings_summaries, top_teams_only=top_teams_only, scope=team_scope)
+
     # Keep strictly 1st-innings matches for this format, sorted oldest -> newest
     inn1 = sorted(
         [
             s
-            for s in innings_summaries
+            for s in scoped
             if s.innings_number == 1 and ("t20" if s.match_format.lower().startswith("t20") else "odi") == fmt
         ],
         key=lambda r: (r.match_date, r.match_id),
@@ -197,19 +202,26 @@ def run_and_save_backtest_report(
     innings_summaries: list[InningsSummary],
     cfg: ModelConfig | None = None,
     output_path: Path | str | None = None,
+    top_teams_only: bool = False,
 ) -> dict[str, Any]:
     """Run separate T20I & ODI backtests and save `backtest_report.json`."""
     config = cfg or load_config()
     venues_geo = load_venues_geo(config.resolve_path("venues_geo_csv"))
     fb_cfg = FallbackConfig.from_settings(config.settings)
+    scope = TeamScopeConfig.from_config(config)
     holdout_t20 = int(config.settings["validation"]["holdout_matches_t20i"])
     holdout_odi = int(config.settings["validation"]["holdout_matches_odi"])
 
-    t20_res = run_format_backtest(innings_summaries, "t20", holdout_t20, venues_geo, fb_cfg)
-    odi_res = run_format_backtest(innings_summaries, "odi", holdout_odi, venues_geo, fb_cfg)
+    t20_res = run_format_backtest(
+        innings_summaries, "t20", holdout_t20, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope
+    )
+    odi_res = run_format_backtest(
+        innings_summaries, "odi", holdout_odi, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope
+    )
 
     report: dict[str, Any] = {
         "metric": config.settings["validation"].get("primary_metric", "mae_1st_innings_total"),
+        "scope": "top_10_only" if top_teams_only else "all_teams",
         "t20": asdict(t20_res),
         "odi": asdict(odi_res),
     }

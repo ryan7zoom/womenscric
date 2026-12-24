@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update-cache:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,27 +42,22 @@ jobs:
             wcm-cache-${{ runner.os }}-${{ hashFiles('config/league_weights.yaml', 'config/settings.yaml') }}-
             wcm-cache-${{ runner.os }}-
 
-      - name: Run Stage 1 cache sync (ETag/Last-Modified + Open-Meteo prefetch)
+      - name: Run Stage 1 Cricsheet sync, Parquet rebuild & Open-Meteo prefetch
         env:
           PYTHONPATH: src
+          GOSCORER_BEARER_TOKEN: ${{ secrets.GOSCORER_BEARER_TOKEN }}
+          GOSCORER_API_VERSION: ${{ secrets.GOSCORER_API_VERSION }}
         run: |
+          python -m wcm.ingestion.cricsheet_live --write-people-back
           python - <<'PY'
           from wcm.cache import MultiTierCache
           from wcm.config import load_config
           from wcm.enrichment.weather import fetch_venue_forecast, load_venues_geo
-          from wcm.ingestion.cricsheet import download_archive_if_changed, load_source_feeds
 
           cfg = load_config()
           cache = MultiTierCache(cfg.resolve_path("cache_dir"), cfg.resolve_path("sqlite_db"))
-          raw_dir = cfg.resolve_path("raw_dir")
-
-          for feed in load_source_feeds(cfg.league_weights):
-              res = download_archive_if_changed(feed, raw_dir, cache)
-              state = "UPDATED" if res.updated else "UNCHANGED (304)"
-              print(f"[{feed.match_format.upper()}] {feed.source_id}: {state} (HTTP {res.status_code})")
-
           venues = load_venues_geo(cfg.resolve_path("venues_geo_csv"))
-          for key, venue in list(venues.items())[:5]:
+          for _, venue in list(venues.items())[:10]:
               adj = fetch_venue_forecast(venue, cache, is_day_night_or_night=venue.is_day_night_common)
               print(f"[WEATHER] {venue.venue_name}: {adj.label} (overall={adj.overall_mult}, pp={adj.powerplay_mult})")
           PY
@@ -72,6 +67,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: stage1-sqlite-meta
-          path: data/processed/wcm_cache.sqlite
+          path: |
+            data/processed/wcm_cache.sqlite
+            data/processed/t20/global_summary.json
+            data/processed/odi/global_summary.json
           if-no-files-found: ignore
           retention-days: 7

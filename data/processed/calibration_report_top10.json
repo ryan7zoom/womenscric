@@ -1,0 +1,50 @@
+{
+  "note": "Recommendations only \u2014 YAML config files are NOT mutated automatically.",
+  "scope": "top_10_only",
+  "t20": {
+    "match_format": "t20",
+    "holdout_requested": 120,
+    "holdout_actual": 120,
+    "train_match_count": 573,
+    "leakage_audit": {
+      "passed": true,
+      "train_max_date": "2024-12-17",
+      "test_min_date": "2024-12-19",
+      "overlapping_match_ids": 0,
+      "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
+    },
+    "mae_model": 30.738,
+    "mae_naive_baseline": 36.423,
+    "rmse_model": 38.688,
+    "mean_bias": -16.551,
+    "over_hit_rate": 0.6917,
+    "one_sigma_coverage": 0.625,
+    "recommended_bias_offset": 16.55,
+    "recommended_sd_scale": 1.0,
+    "recommended_shrinkage_prior": 6.0,
+    "plain_english_summary": "T20I calibration (120/120 holdout, leakage_ok=True): MAE 30.74 vs naive 36.42, bias -16.55, Over rate 69.2% (ideal 50%), 1-sigma coverage 62.5% (ideal 68.3%). Suggested (not applied): bias_offset=+16.55, sd_scale=1.00x, shrinkage_prior=6.0."
+  },
+  "odi": {
+    "match_format": "odi",
+    "holdout_requested": 100,
+    "holdout_actual": 100,
+    "train_match_count": 450,
+    "leakage_audit": {
+      "passed": true,
+      "train_max_date": "2025-04-11",
+      "test_min_date": "2025-04-13",
+      "overlapping_match_ids": 0,
+      "note": "Zero leakage verified: train dates <= test dates and no overlapping match IDs."
+    },
+    "mae_model": 59.159,
+    "mae_naive_baseline": 64.5,
+    "rmse_model": 72.227,
+    "mean_bias": -28.857,
+    "over_hit_rate": 0.73,
+    "one_sigma_coverage": 0.64,
+    "recommended_bias_offset": 28.86,
+    "recommended_sd_scale": 1.0,
+    "recommended_shrinkage_prior": 6.0,
+    "plain_english_summary": "ODI calibration (100/100 holdout, leakage_ok=True): MAE 59.16 vs naive 64.50, bias -28.86, Over rate 73.0% (ideal 50%), 1-sigma coverage 64.0% (ideal 68.3%). Suggested (not applied): bias_offset=+28.86, sd_scale=1.00x, shrinkage_prior=6.0."
+  }
+}

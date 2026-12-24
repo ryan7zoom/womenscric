@@ -29,6 +29,7 @@ import numpy as np
 
 from wcm.config import ModelConfig, load_config
 from wcm.enrichment.weather import VenueGeo, load_venues_geo
+from wcm.features.team_scope import TeamScopeConfig, filter_innings_by_scope
 from wcm.features.venue_fallback import FallbackConfig, resolve_venue_baseline
 from wcm.ingestion.cricsheet import InningsSummary
 from wcm.modeling.backtest import _build_training_lookup, _compute_country_region_avgs
@@ -108,6 +109,8 @@ def calibrate_format(
     holdout_matches: int,
     venues_geo: dict[str, VenueGeo] | None = None,
     fallback_cfg: FallbackConfig | None = None,
+    top_teams_only: bool = False,
+    team_scope: TeamScopeConfig | None = None,
 ) -> FormatCalibrationResult:
     """Evaluate real holdout calibration & leakage audit for one format without mutating config."""
     fmt = "t20" if match_format.lower().startswith("t20") else "odi"
@@ -115,10 +118,12 @@ def calibrate_format(
     geo_map = venues_geo or {}
     fb_cfg = fallback_cfg or FallbackConfig()
 
+    scoped = filter_innings_by_scope(innings_summaries, top_teams_only=top_teams_only, scope=team_scope)
+
     inn1 = sorted(
         [
             s
-            for s in innings_summaries
+            for s in scoped
             if s.innings_number == 1 and ("t20" if s.match_format.lower().startswith("t20") else "odi") == fmt
         ],
         key=lambda r: (r.match_date, r.match_id),
@@ -235,20 +240,28 @@ def run_and_save_calibration_report(
     innings_summaries: list[InningsSummary],
     cfg: ModelConfig | None = None,
     output_path: Path | str | None = None,
+    top_teams_only: bool = False,
 ) -> dict[str, Any]:
     """Run separate T20I & ODI leakage audits and calibration; write JSON without touching YAML."""
     config = cfg or load_config()
     venues_geo = load_venues_geo(config.resolve_path("venues_geo_csv"))
     fb_cfg = FallbackConfig.from_settings(config.settings)
+    scope = TeamScopeConfig.from_config(config)
     holdout_t20 = int(config.settings["validation"]["holdout_matches_t20i"])
     holdout_odi = int(config.settings["validation"]["holdout_matches_odi"])
 
     report = {
         "note": "Recommendations only — YAML config files are NOT mutated automatically.",
-        "t20": asdict(calibrate_format(innings_summaries, "t20", holdout_t20, venues_geo, fb_cfg)),
-        "odi": asdict(calibrate_format(innings_summaries, "odi", holdout_odi, venues_geo, fb_cfg)),
+        "scope": "top_10_only" if top_teams_only else "all_teams",
+        "t20": asdict(
+            calibrate_format(innings_summaries, "t20", holdout_t20, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope)
+        ),
+        "odi": asdict(
+            calibrate_format(innings_summaries, "odi", holdout_odi, venues_geo, fb_cfg, top_teams_only=top_teams_only, team_scope=scope)
+        ),
     }
-    dest = Path(output_path) if output_path else config.resolve_path("processed_dir") / "calibration_report.json"
+    default_name = "calibration_report_top10.json" if top_teams_only else "calibration_report.json"
+    dest = Path(output_path) if output_path else config.resolve_path("processed_dir") / default_name
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
@@ -256,7 +269,16 @@ def run_and_save_calibration_report(
 
 def main() -> None:
     """CLI entry point: load cached Cricsheet ZIPs, run leakage audit & calibration."""
+    import argparse
     from wcm.ingestion.cricsheet import load_source_feeds, parse_archive_zip
+
+    parser = argparse.ArgumentParser(description="Out-of-sample calibration & leakage audit CLI")
+    parser.add_argument(
+        "--top-teams-only",
+        action="store_true",
+        help="Restrict evaluation to top-10 vs top-10 national team matches (writes calibration_report_top10.json)",
+    )
+    args = parser.parse_args()
 
     cfg = load_config()
     raw_dir = cfg.resolve_path("raw_dir")
@@ -267,7 +289,7 @@ def main() -> None:
         if zip_path.exists():
             all_summaries.extend(parse_archive_zip(feed, zip_path))
 
-    report = run_and_save_calibration_report(all_summaries, cfg=cfg)
+    report = run_and_save_calibration_report(all_summaries, cfg=cfg, top_teams_only=args.top_teams_only)
     print(json.dumps(report, indent=2))
 
 

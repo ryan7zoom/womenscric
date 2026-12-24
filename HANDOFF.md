@@ -5,54 +5,37 @@ Last updated: 2026-12-24
 ## Completed Modules
 
 - **Repo & Config Scaffold**:
-  - `config/settings.yaml`, `config/league_weights.yaml` (updated `ecb_w_odc` URL to `wod_female_json.zip`), `config/fielding_tiers.yaml`, `config/pitch_archetypes.yaml`
-  - `data/seeds/venues_geo.csv` (20 international venues) and `data/seeds/players_meta.csv`
-- **Module 1 Core Code (`src/wcm/`)**:
-  - `config.py`, `cache.py` (multi-tier cache + SQLite ETag/Last-Modified store), `ingestion/cricsheet.py`
-  - `enrichment/weather.py` (Open-Meteo + short-TTL cache + dew flag), `enrichment/crex.py` (optional non-fatal Crex client)
-  - `odds.py` (vig removal, flat/quarter-Kelly staking, CLV log), `providers/interfaces.py` (paid-feed protocols only)
-- **Module 2 Feature, Validation & Stage 2 Engine (`src/wcm/`)**:
-  - `features/venue_fallback.py`, `features/aggregator.py`, `modeling/backtest.py`, `modeling/predict.py`, `output/publisher.py`
-- **Module 3 Live Ingestion, Calibration & Hardening (`src/wcm/`)**:
-  - `ingestion/cricsheet_live.py` — Incremental ETag/Last-Modified downloader, `people.csv` permanent cache, non-destructive `players_meta.csv` join, unmatched active-player audit.
-  - `modeling/calibrate.py` — Added CLI (`python -m wcm.modeling.calibrate`), zero-leakage chronological audit, Over/Under calibration, and non-mutating recommendations saved to `data/processed/calibration_report.json`.
-  - **Stage 2 Confidence Flags (`predict.py` & `publisher.py`)**: `confidence_level` (`high`/`medium`/`low`) and `confidence_flags` (`venue_fallback`, `missing_players_meta`, `crex_fallback`).
-- **CI / Automation (`.github/workflows/`)**:
-  - `stage1_nightly_update.yml`, `stage2_prematch_run.yml`
+  - `config/settings.yaml`, `config/league_weights.yaml` (`ecb_w_odc` → `wod_female_json.zip`), `config/fielding_tiers.yaml`, `config/pitch_archetypes.yaml`
+  - `data/seeds/venues_geo.csv` (20 international venues)
+  - `data/seeds/players_meta.csv` — Mapped with real Cricsheet `identifier`, `key_cricinfo`, abbreviated `player_name` (`AJ Healy`, `EA Perry`, `ML Schutt`, `S Ecclestone`, `NR Sciver`, `S Mandhana`, `H Kaur`, `M Kapp`), and `full_name` while preserving manual `batting_hand`/`bowling_style`/`primary_role`.
+- **Module 1–3**:
+  - `config.py`, `cache.py`, `ingestion/cricsheet.py`, `ingestion/cricsheet_live.py`, `enrichment/weather.py`, `enrichment/crex.py`, `odds.py`, `providers/interfaces.py`, `features/venue_fallback.py`, `features/aggregator.py`, `modeling/backtest.py`, `modeling/calibrate.py`, `modeling/predict.py`, `output/publisher.py`.
+- **Module 4 Top-10 Scoping, Player ID Mapping & Tuning**:
+  - `src/wcm/features/team_scope.py` — Configurable top-10 team filter/weight (`TeamScopeConfig`), `is_associate_nation`, `match_scope_weight`, `filter_innings_by_scope`, non-destructive `enrich_players_meta_from_people` (matching `identifier` / `key_cricinfo` / abbreviated `name` / `full_name`), and `build_top_team_unmatched_queue`.
+  - `modeling/backtest.py` & `modeling/calibrate.py` — Added `top_teams_only` option and `--top-teams-only` CLI flag (writes `data/processed/calibration_report_top10.json` without touching `calibration_report.json` or any YAML config).
+  - `modeling/predict.py` — Added explicit opt-in `apply_calibration_bias` / `--apply-calibration-bias` flag reading `recommended_bias_offset` from `data/processed/calibration_report.json`.
+  - `README.md` & `.github/workflows/stage1_nightly_update.yml` — Added private GitHub remote push / `GOSCORER_*` / `TELEGRAM_*` secret setup instructions and wired Stage 1 workflow to `cricsheet_live --write-people-back`.
 
-## First Real-Data Sync & Cache Artifacts (2026-12-24)
-
-- **Feeds synced**: `8/8` (`7` cached `304`, `1` newly downloaded `wod_female_json.zip`).
-- **Innings parsed**: `6,396` T20 innings, `1,874` ODI innings.
-- **Parquet caches populated**:
-  - `data/processed/t20/` (7 Snappy Parquet tables + `global_summary.json`)
-  - `data/processed/odi/` (7 Snappy Parquet tables + `global_summary.json`)
-- **People registry**: `data/cache/permanent/people.csv` (`18,733` players).
-- **Unmatched active players**: `3,146` (`existing_meta_count=8`, `matched_count=0` because seed rows use full names like `"Alyssa Healy"` while Cricsheet uses abbreviated names like `"AJ Healy"`).
-
-## Real-Data Calibration Baseline (`data/processed/calibration_report.json`)
+## Real-Data Calibration Comparison (Global vs Top-10 Only)
 
 *(No YAML config files were auto-mutated.)*
 
-| Format | Holdout | Train Matches | Leakage Audit | Model MAE | Naive MAE | RMSE | Mean Bias | Over Hit Rate | 1-Sigma Coverage | Suggested (Not Applied) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **T20I** | `120 / 120` | `3,099` | PASS (`2026-09-25 <= 2026-10-03`, `0` overlap) | `34.702` | `35.040` | `43.672` | `-3.288` | `55.8%` | `65.0%` | `bias_offset=+3.29`, `sd_scale=1.00x`, `prior=6.0` |
-| **ODI** | `100 / 100` | `848` | PASS (`2026-04-20 <= 2026-04-22`, `0` overlap) | `49.931` | `49.940` | `64.652` | `+1.471` | `51.0%` | `73.0%` | `bias_offset=-1.47`, `sd_scale=1.00x`, `prior=6.0` |
+| Scope | Format | Holdout | Train | Leakage Audit | Model MAE | Naive MAE | Beat Naive By | RMSE | Mean Bias | Over Rate | 1σ Coverage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Global | **T20I** | `120/120` | `3,099` | PASS | `34.702` | `35.040` | `0.338` | `43.672` | `-3.288` | `55.8%` | `65.0%` |
+| **Top-10** | **T20I** | `120/120` | `573` | PASS (`2024-12-17 <= 2024-12-19`) | **`30.738`** | `36.423` | **`5.685`** | `38.688` | `-16.551` | `69.2%` | `62.5%` |
+| Global | **ODI** | `100/100` | `848` | PASS | `49.931` | `49.940` | `0.009` | `64.652` | `+1.471` | `51.0%` | `73.0%` |
+| **Top-10** | **ODI** | `100/100` | `450` | PASS (`2025-04-11 <= 2025-04-13`) | **`59.159`** | `64.500` | **`5.341`** | `72.227` | `-28.857` | `73.0%` | `64.0%` |
 
-## Stage 2 Real-Data Smoke Test
-
-- Command: `Australia vs England` T20I @ `North Sydney Oval` (`--day-night --line 152.5 --over-odds 1.91 --under-odds 1.91 --publish`)
-- Runtime: **`215.51 ms`** (well under 2s target)
-- Output: **`126.5 ± 42.4`** (`Wet/Damp 0.92x`, `venue_fallback` 61% venue / 39% country, `confidence_level=low`, flags: `venue_fallback`, `missing_players_meta`)
-- Artifacts written: `dist/index.html`, `dist/latest.json`
+**Key quantitative insight**: Both top-10 backtests beat the naive baseline by **~5.3–5.7 runs**, and show strong **negative bias** (`-16.6` T20I, `-28.9` ODI) because unweighted historical training data mixes lower-scoring older eras (2003–2018) with modern 2024–2026 scoring inflation. Adding recency decay to `_build_training_lookup` in `backtest.py`/`calibrate.py` is the next highest-leverage MAE win.
 
 ## Test Status
 
-- Passing: `17/17`
+- Passing: `21/21` (`test_team_scope.py` added; all Module 1–4 tests passing)
 - Failing: None
 
-## Next Task (Module 4 — Sharpening MAE for Top 8–10 Teams)
+## Next Task
 
-1. Update `data/seeds/players_meta.csv` to use Cricsheet abbreviated player names (`AJ Healy`, `BL Mooney`, `EA Perry`, `S Ecclestone`, etc.) for top-10 squads so `join_people_to_players_meta` matches `people.csv`.
-2. Add top-10 national team filtering/weighting option and explicit opponent-strength regression in `backtest.py` / `calibrate.py` / `predict.py` to cut T20I & ODI MAE meaningfully below global baseline (currently pooled with all associate nations, causing wide SD of ~42 runs in T20).
-3. Review whether `t20` / `odi` global mean bias (`-3.29` / `+1.47`) improves after top-10 filtering before touching any YAML config multipliers.
+1. Add exponential recency weighting (e.g., 365–540 day half-life) into `_build_training_lookup` in `backtest.py`/`calibrate.py` and re-measure Top-10 bias/MAE.
+2. Push this repo to your private GitHub remote, add optional `GOSCORER_*` and `TELEGRAM_*` secrets, and trigger the first `stage1_nightly_update.yml` run.
+3. Expand `data/seeds/players_meta.csv` incrementally using `build_top_team_unmatched_queue`.

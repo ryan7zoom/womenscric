@@ -55,6 +55,7 @@ class ProjectionRequest:
     dead_rubber: bool = False
     is_day_night_or_night: bool = False
     crex_fallback_used: bool = False
+    apply_calibration_bias: bool = False  # explicit opt-in only!
     bookmaker_line: float | None = None
     bookmaker_over_odds: float | None = None
     bookmaker_under_odds: float | None = None
@@ -111,12 +112,25 @@ class ProjectionResult:
     confidence_level: str = "high"     # "high" | "medium" | "low"
     confidence_flags: list[str] = field(default_factory=list)
     missing_players_meta: list[str] = field(default_factory=list)
+    calibration_bias_applied: float = 0.0
     elapsed_ms: float = 0.0
     notes: list[str] = field(default_factory=list)
 
     def to_payload(self) -> dict[str, Any]:
         """Convert to JSON-serializable payload consumed by `wcm.output.publisher`."""
         return asdict(self)
+
+
+def _load_calibration_bias_offset(processed_dir: Path, fmt: str) -> float:
+    """Read `recommended_bias_offset` from `calibration_report.json` (only used on explicit opt-in)."""
+    report_path = processed_dir / "calibration_report.json"
+    if not report_path.exists():
+        return 0.0
+    try:
+        data = json.loads(report_path.read_text(encoding="utf-8"))
+        return float((data.get(fmt) or {}).get("recommended_bias_offset", 0.0))
+    except Exception:  # noqa: BLE001
+        return 0.0
 
 
 def _find_missing_players_meta(players_meta_csv: Path, xi_players: list[str]) -> list[str]:
@@ -303,6 +317,10 @@ def predict_innings1(
     fielding_penalty = config.get_fielding_penalty(req.bowling_team, fmt_label)
 
     base_total = resolved_venue.par_score_1st_innings + bat_adj + bowl_adj + depth_adj + extras_adj + fielding_penalty
+    bias_applied = 0.0
+    if req.apply_calibration_bias:
+        bias_applied = _load_calibration_bias_offset(config.resolve_path("processed_dir"), fmt)
+        base_total += bias_applied
     adjusted_total = base_total * wx.overall_mult * pitch_mult
 
     # Dead-rubber flag slightly widens variance (rotation/experimental intent)
@@ -333,6 +351,8 @@ def predict_innings1(
     else:
         confidence_level = "high"
 
+    if req.apply_calibration_bias and bias_applied != 0.0:
+        notes.append(f"Opt-in calibration bias offset applied: {bias_applied:+.2f} runs.")
     if wx.rain_delay_warning:
         notes.append("Rain/damp warning: possible shortened match — monitor DLS/overs.")
     if wx.dew_flag:
@@ -415,6 +435,7 @@ def predict_innings1(
         confidence_level=confidence_level,
         confidence_flags=confidence_flags,
         missing_players_meta=missing_meta,
+        calibration_bias_applied=round(bias_applied, 2),
         elapsed_ms=elapsed_ms,
         notes=notes,
     )
@@ -432,6 +453,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--dead-rubber", action="store_true")
     p.add_argument("--day-night", action="store_true")
     p.add_argument("--crex-fallback", action="store_true", help="Mark that Crex fell back (401/403/timeout)")
+    p.add_argument("--apply-calibration-bias", action="store_true", help="Opt in to recommended_bias_offset from calibration_report.json")
     p.add_argument("--line", type=float, default=None)
     p.add_argument("--over-odds", type=float, default=None)
     p.add_argument("--under-odds", type=float, default=None)
@@ -456,6 +478,7 @@ def main() -> None:
         dead_rubber=args.dead_rubber,
         is_day_night_or_night=args.day_night,
         crex_fallback_used=args.crex_fallback,
+        apply_calibration_bias=args.apply_calibration_bias,
         bookmaker_line=args.line,
         bookmaker_over_odds=args.over_odds,
         bookmaker_under_odds=args.under_odds,

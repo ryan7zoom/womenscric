@@ -1,11 +1,11 @@
-player_id,player_name,country,batting_hand,bowling_style,primary_role
-# Seed file: map Cricsheet registry player_id -> handedness, bowling style, and role.
-# Examples (replace/expand with full Cricsheet people.csv join):
-example_001,Alyssa Healy,Australia,RHB,none,WK_BAT
-example_002,Ellyse Perry,Australia,RHB,RMF,ALL
-example_003,Megan Schutt,Australia,RHB,RMF,BOWL
-example_004,Sophie Ecclestone,England,RHB,SLA,BOWL
-example_005,Nat Sciver-Brunt,England,RHB,RM,ALL
-example_006,Smriti Mandhana,India,LHB,none,BAT
-example_007,Harmanpreet Kaur,India,RHB,OB,ALL
-example_008,Marizanne Kapp,South Africa,RHB,RMF,ALL
+player_id,key_cricinfo,player_name,full_name,country,batting_hand,bowling_style,primary_role
+# Seed file mapped to Cricsheet identifier, key_cricinfo, and abbreviated match-JSON names.
+# Manual batting_hand / bowling_style / primary_role tags are never overwritten by people.csv joins.
+321644de,275486,AJ Healy,Alyssa Healy,Australia,RHB,none,WK_BAT
+be150fc8,275487,EA Perry,Ellyse Perry,Australia,RHB,RMF,ALL
+17608a6f,420314,ML Schutt,Megan Schutt,Australia,RHB,RMF,BOWL
+cdb82f1c,878039,S Ecclestone,Sophie Ecclestone,England,RHB,SLA,BOWL
+f3a18a0c,515905,NR Sciver,Nat Sciver-Brunt,England,RHB,RM,ALL
+5d2eda89,597806,S Mandhana,Smriti Mandhana,India,LHB,none,BAT
+53cd8da6,372317,H Kaur,Harmanpreet Kaur,India,RHB,OB,ALL
+63e3b6b3,351836,M Kapp,Marizanne Kapp,South Africa,RHB,RMF,ALL
