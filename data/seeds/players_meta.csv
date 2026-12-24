@@ -1,0 +1,11 @@
+player_id,player_name,country,batting_hand,bowling_style,primary_role
+# Seed file: map Cricsheet registry player_id -> handedness, bowling style, and role.
+# Examples (replace/expand with full Cricsheet people.csv join):
+example_001,"Alyssa Healy",Australia,RHB,none,WK_BAT
+example_002,"Ellyse Perry",Australia,RHB,RMF,ALL
+example_003,"Megan Schutt",Australia,RHB,RMF,BOWL
+example_004,"Sophie Ecclestone",England,RHB,SLA,BOWL
+example_005,"Nat Sciver-Brunt",England,RHB,RM,ALL
+example_006,"Smriti Mandhana",India,LHB,none,BAT
+example_007,"Harmanpreet Kaur",India,RHB,OB,ALL
+example_008,"Marizanne Kapp",South Africa,RHB,RMF,ALL

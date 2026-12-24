@@ -1,0 +1,73 @@
+# Women's International Cricket 1st-Innings Model — Config
+
+project:
+  name: womens-cricket-model
+  formats:
+    - t20i
+    - odi
+  top_teams:
+    - Australia
+    - England
+    - India
+    - South Africa
+    - New Zealand
+    - West Indies
+    - Sri Lanka
+    - Pakistan
+    - Bangladesh
+    - Ireland
+
+paths:
+  raw_dir: data/raw
+  cache_dir: data/cache
+  processed_dir: data/processed
+  seeds_dir: data/seeds
+  logs_dir: data/logs
+  dist_dir: dist
+  sqlite_db: data/processed/wcm_cache.sqlite
+  clv_log_csv: data/logs/clv_log.csv
+  venues_geo_csv: data/seeds/venues_geo.csv
+  players_meta_csv: data/seeds/players_meta.csv
+
+cache_ttl_seconds:
+  permanent: null          # Never expires (completed match JSONs, registers, seeds)
+  medium: 86400            # 24h (archives, baselines, player/team ratings)
+  short: 3600              # 1h (Open-Meteo forecasts, upcoming info, toss, XIs)
+
+validation:
+  holdout_matches_t20i: 120
+  holdout_matches_odi: 100
+  primary_metric: mae_1st_innings_total
+
+staking:
+  method: quarter_kelly    # flat | quarter_kelly
+  flat_unit_pct: 0.015     # 1.5% unit
+  kelly_fraction: 0.25
+  max_stake_pct: 0.03      # Hard cap 3% bankroll per bet
+  min_edge_pct: 0.02       # Require >= 2% edge after vig removal
+
+weather_multipliers:
+  sunny_dry:
+    label: "Sunny/Dry"
+    overall_mult: 1.00
+    powerplay_mult: 1.00
+    rain_delay_warning: false
+  overcast_humid:
+    label: "Overcast/Humid"
+    overall_mult: 0.985
+    powerplay_mult: 0.95   # -5% powerplay swing/seam effect
+    rain_delay_warning: false
+  wet_damp:
+    label: "Wet/Damp"
+    overall_mult: 0.92     # -8% overall (-6% to -10% range)
+    powerplay_mult: 0.93
+    rain_delay_warning: true
+  dew_night_adjustment:
+    innings1_mult: 1.00
+    innings2_bonus_note: "Night/D-N match: expected dew favors chasing side."
+
+new_ground_fallback:
+  min_matches_full_weight: 12
+  shrinkage_prior_matches: 6
+  variance_inflation_min: 1.10
+  variance_inflation_max: 1.15

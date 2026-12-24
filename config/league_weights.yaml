@@ -1,0 +1,51 @@
+# Configurable Cricsheet source feeds and league quality weights.
+# T20 and 50-over feeds are strictly partitioned by `format`.
+
+cricsheet_sources:
+  t20:
+    - id: w_t20i
+      label: "Women's T20 Internationals"
+      url: "https://cricsheet.org/downloads/t20s_female_json.zip"
+      weight: 1.00
+      tier: international
+    - id: wbbl
+      label: "Women's Big Bash League"
+      url: "https://cricsheet.org/downloads/wbb_json.zip"
+      weight: 0.85
+      tier: franchise
+    - id: wpl
+      label: "Women's Premier League"
+      url: "https://cricsheet.org/downloads/wpl_json.zip"
+      weight: 0.85
+      tier: franchise
+    - id: w_hundred
+      label: "The Hundred (Women)"
+      url: "https://cricsheet.org/downloads/hnd_female_json.zip"
+      weight: 0.85
+      tier: franchise
+      note: "100-ball format: normalize rates per ball / per 6 balls before pooling."
+    - id: cec
+      label: "Charlotte Edwards Cup"
+      url: "https://cricsheet.org/downloads/cec_json.zip"
+      weight: 0.60
+      tier: regional
+
+  odi:
+    - id: w_odi
+      label: "Women's One-Day Internationals"
+      url: "https://cricsheet.org/downloads/odis_female_json.zip"
+      weight: 1.00
+      tier: international
+    - id: rhft
+      label: "Rachael Heyhoe Flint Trophy"
+      url: "https://cricsheet.org/downloads/rhf_json.zip"
+      weight: 0.60
+      tier: regional
+    - id: ecb_w_odc
+      label: "ECB Women's One-Day Cup"
+      url: "https://cricsheet.org/downloads/woc_json.zip"
+      weight: 0.60
+      tier: regional
+
+registers:
+  people_csv_url: "https://cricsheet.org/register/people.csv"

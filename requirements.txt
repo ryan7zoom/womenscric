@@ -1,0 +1,13 @@
+# Core lightweight runtime (CPU-friendly)
+PyYAML>=6.0.1
+requests>=2.32.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+numpy>=1.26.4
+scipy>=1.13.0
+
+# Optional Crex enrichment (install if using api.goscorer.com)
+# curl_cffi>=0.7.1
+
+# Testing
+pytest>=8.3.0

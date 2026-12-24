@@ -1,0 +1,21 @@
+venue_name,country,region,city,latitude,longitude,elevation_m,timezone,is_day_night_common
+"Melbourne Cricket Ground",Australia,Oceania,Melbourne,-37.819967,144.983449,31,Australia/Melbourne,true
+"North Sydney Oval",Australia,Oceania,Sydney,-33.8355,151.2094,65,Australia/Sydney,true
+"Adelaide Oval",Australia,Oceania,Adelaide,-34.9155,138.5961,20,Australia/Adelaide,true
+"Junction Oval",Australia,Oceania,Melbourne,-37.8555,144.9781,12,Australia/Melbourne,false
+"Lord's",England,Europe,London,51.5294,-0.1727,32,Europe/London,false
+"The Oval",England,Europe,London,51.4837,-0.1149,6,Europe/London,true
+"Edgbaston",England,Europe,Birmingham,52.4558,-1.9025,132,Europe/London,true
+"County Ground, Bristol",England,Europe,Bristol,51.4737,-2.5924,52,Europe/London,true
+"County Ground, Taunton",England,Europe,Taunton,51.0189,-3.1003,18,Europe/London,false
+"Wankhede Stadium",India,South Asia,Mumbai,18.9389,72.8258,11,Asia/Kolkata,true
+"Dr DY Patil Sports Academy",India,South Asia,Navi Mumbai,19.0431,73.0268,9,Asia/Kolkata,true
+"M Chinnaswamy Stadium",India,South Asia,Bengaluru,12.9788,77.5996,920,Asia/Kolkata,true
+"Newlands",South Africa,Africa,Cape Town,-33.9708,18.4686,28,Africa/Johannesburg,true
+"SuperSport Park",South Africa,Africa,Centurion,-25.8597,28.1953,1440,Africa/Johannesburg,true
+"Basin Reserve",New Zealand,Oceania,Wellington,-41.3004,174.7803,10,Pacific/Auckland,false
+"Seddon Park",New Zealand,Oceania,Hamilton,-37.7867,175.2725,40,Pacific/Auckland,true
+"Kensington Oval",West Indies,Caribbean,Bridgetown,13.1050,-59.6224,14,America/Barbados,true
+"R Premadasa Stadium",Sri Lanka,South Asia,Colombo,6.9396,79.8722,5,Asia/Colombo,true
+"Gaddafi Stadium",Pakistan,South Asia,Lahore,31.5137,74.3333,217,Asia/Karachi,true
+"Shere Bangla National Stadium",Bangladesh,South Asia,Dhaka,23.8069,90.3635,10,Asia/Dhaka,true

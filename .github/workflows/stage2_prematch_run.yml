@@ -1,0 +1,116 @@
+name: "Stage 2 - Post-Toss Projection (Mobile Dispatch)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      match_format:
+        description: "Format (t20i or odi)"
+        required: true
+        type: choice
+        options: [t20i, odi]
+        default: t20i
+      batting_team:
+        description: "Innings 1 batting team"
+        required: true
+        type: string
+      bowling_team:
+        description: "Innings 1 bowling team"
+        required: true
+        type: string
+      venue:
+        description: "Venue name (matches venues_geo.csv)"
+        required: true
+        type: string
+      pitch_archetype:
+        description: "Optional pitch archetype override"
+        required: false
+        type: choice
+        options: [neutral, flat_road, good_pace_bounce, green_seam, dry_turner, used_worn]
+        default: neutral
+      dead_rubber:
+        description: "Dead-rubber match flag"
+        required: false
+        type: boolean
+        default: false
+      send_telegram:
+        description: "Send summary card to private Telegram bot"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install lightweight dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/raw
+            data/cache
+            data/processed
+          key: wcm-cache-${{ runner.os }}-${{ hashFiles('config/league_weights.yaml', 'config/settings.yaml') }}-
+          restore-keys: |
+            wcm-cache-${{ runner.os }}-
+
+      - name: Generate private mobile output (placeholder wired to Module 1)
+        env:
+          PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_MATCH_FORMAT: ${{ github.event.inputs.match_format }}
+          INPUT_BATTING_TEAM: ${{ github.event.inputs.batting_team }}
+          INPUT_BOWLING_TEAM: ${{ github.event.inputs.bowling_team }}
+          INPUT_VENUE: ${{ github.event.inputs.venue }}
+          INPUT_PITCH_ARCHETYPE: ${{ github.event.inputs.pitch_archetype }}
+          INPUT_DEAD_RUBBER: ${{ github.event.inputs.dead_rubber }}
+          INPUT_SEND_TELEGRAM: ${{ github.event.inputs.send_telegram }}
+        run: |
+          python - <<'PY'
+          import os
+          from wcm.output.publisher import send_telegram_message, write_static_bundle
+
+          payload = {
+              "match_label": f"{os.environ['INPUT_BATTING_TEAM']} vs {os.environ['INPUT_BOWLING_TEAM']}",
+              "match_format": os.environ["INPUT_MATCH_FORMAT"],
+              "venue": os.environ["INPUT_VENUE"],
+              "weather_label": "See Stage 1 cache / Open-Meteo",
+              "innings1_mean": "TBD (Module 2)",
+              "innings1_sd": "TBD",
+              "phase_projections": {
+                  "5 overs": "TBD",
+                  "10 overs": "TBD",
+                  "15 overs": "TBD",
+              },
+              "pitch_archetype": os.environ.get("INPUT_PITCH_ARCHETYPE", "neutral"),
+              "dead_rubber": os.environ.get("INPUT_DEAD_RUBBER", "false"),
+          }
+          json_path, html_path = write_static_bundle(payload, "dist")
+          print(f"Wrote {json_path} and {html_path}")
+          if os.environ.get("INPUT_SEND_TELEGRAM", "false").lower() == "true":
+              sent = send_telegram_message(
+                  f"[{payload['match_format'].upper()}] {payload['match_label']} @ {payload['venue']}\n"
+                  f"Pitch: {payload['pitch_archetype']} | Dead rubber: {payload['dead_rubber']}"
+              )
+              print(f"Telegram push sent: {sent}")
+          PY
+
+      - name: Upload private HTML/JSON dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage2-projection-card
+          path: dist/
+          retention-days: 7

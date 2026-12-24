@@ -1,0 +1,30 @@
+# Default fielding run-penalty adjustments added to the batting side's expected total.
+# Tier 1 Elite = 0 run penalty (baseline), Tier 2 = +3 runs, Tier 3 = +7 runs.
+
+default_tier: tier_2
+
+tiers:
+  tier_1:
+    label: "Elite"
+    t20_runs_penalty: 0.0
+    odi_runs_penalty: 0.0
+  tier_2:
+    label: "Solid / Above Average"
+    t20_runs_penalty: 3.0
+    odi_runs_penalty: 6.0
+  tier_3:
+    label: "Below Average / Development"
+    t20_runs_penalty: 7.0
+    odi_runs_penalty: 14.0
+
+team_tiers:
+  Australia: tier_1
+  England: tier_1
+  New Zealand: tier_2
+  South Africa: tier_2
+  India: tier_2
+  West Indies: tier_2
+  Sri Lanka: tier_3
+  Pakistan: tier_3
+  Bangladesh: tier_3
+  Ireland: tier_3

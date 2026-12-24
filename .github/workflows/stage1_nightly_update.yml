@@ -1,0 +1,77 @@
+name: "Stage 1 - Nightly Cricsheet & Weather Cache"
+
+on:
+  schedule:
+    # Runs nightly at 02:15 UTC (well inside GitHub Actions free-tier limits)
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wcm-stage1-cache
+  cancel-in-progress: false
+
+jobs:
+  update-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install lightweight dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore multi-tier cache & Cricsheet archives
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/raw
+            data/cache
+            data/processed
+          key: wcm-cache-${{ runner.os }}-${{ hashFiles('config/league_weights.yaml', 'config/settings.yaml') }}-${{ github.run_id }}
+          restore-keys: |
+            wcm-cache-${{ runner.os }}-${{ hashFiles('config/league_weights.yaml', 'config/settings.yaml') }}-
+            wcm-cache-${{ runner.os }}-
+
+      - name: Run Stage 1 cache sync (ETag/Last-Modified + Open-Meteo prefetch)
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from wcm.cache import MultiTierCache
+          from wcm.config import load_config
+          from wcm.enrichment.weather import fetch_venue_forecast, load_venues_geo
+          from wcm.ingestion.cricsheet import download_archive_if_changed, load_source_feeds
+
+          cfg = load_config()
+          cache = MultiTierCache(cfg.resolve_path("cache_dir"), cfg.resolve_path("sqlite_db"))
+          raw_dir = cfg.resolve_path("raw_dir")
+
+          for feed in load_source_feeds(cfg.league_weights):
+              res = download_archive_if_changed(feed, raw_dir, cache)
+              state = "UPDATED" if res.updated else "UNCHANGED (304)"
+              print(f"[{feed.match_format.upper()}] {feed.source_id}: {state} (HTTP {res.status_code})")
+
+          venues = load_venues_geo(cfg.resolve_path("venues_geo_csv"))
+          for key, venue in list(venues.items())[:5]:
+              adj = fetch_venue_forecast(venue, cache, is_day_night_or_night=venue.is_day_night_common)
+              print(f"[WEATHER] {venue.venue_name}: {adj.label} (overall={adj.overall_mult}, pp={adj.powerplay_mult})")
+          PY
+
+      - name: Save cache artifact summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-sqlite-meta
+          path: data/processed/wcm_cache.sqlite
+          if-no-files-found: ignore
+          retention-days: 7

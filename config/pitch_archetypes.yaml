@@ -1,0 +1,31 @@
+# Capped manual pitch archetype overrides (+/- 6% to +/- 8% max).
+# Values outside [0.92, 1.08] are clamped in code.
+
+clamp_min: 0.92
+clamp_max: 1.08
+
+archetypes:
+  neutral:
+    label: "Neutral / Balanced"
+    multiplier: 1.00
+    powerplay_multiplier: 1.00
+  flat_road:
+    label: "Flat Batting Road"
+    multiplier: 1.07
+    powerplay_multiplier: 1.06
+  good_pace_bounce:
+    label: "Good Pace & Bounce"
+    multiplier: 1.03
+    powerplay_multiplier: 1.02
+  green_seam:
+    label: "Green / Seaming"
+    multiplier: 0.94
+    powerplay_multiplier: 0.92
+  dry_turner:
+    label: "Dry / Slow Turner"
+    multiplier: 0.93
+    powerplay_multiplier: 0.97
+  used_worn:
+    label: "Used / Worn Surface"
+    multiplier: 0.95
+    powerplay_multiplier: 0.98
