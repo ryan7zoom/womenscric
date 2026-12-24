@@ -7,37 +7,48 @@ Last updated: 2026-12-24
 - **Repo & Config Scaffold**:
   - `config/settings.yaml`, `config/league_weights.yaml` (`ecb_w_odc` → `wod_female_json.zip`), `config/fielding_tiers.yaml`, `config/pitch_archetypes.yaml`
   - `data/seeds/venues_geo.csv` (20 international venues)
-  - `data/seeds/players_meta.csv` (8 top-10 anchors mapped with Cricsheet `identifier`, `key_cricinfo`, abbreviated `player_name`, and `full_name`; manual tags preserved)
-- **Module 1–4**:
-  - `config.py`, `cache.py`, `ingestion/cricsheet.py`, `ingestion/cricsheet_live.py`, `enrichment/weather.py`, `enrichment/crex.py`, `odds.py`, `providers/interfaces.py`, `features/venue_fallback.py`, `features/aggregator.py`, `features/team_scope.py`, `modeling/backtest.py`, `modeling/calibrate.py`, `modeling/predict.py`, `output/publisher.py`.
-- **Module 5 Recency Decay, Squad Metadata Queue & Release Prep**:
-  - `src/wcm/modeling/backtest.py` & `src/wcm/modeling/calibrate.py` — Added configurable exponential recency decay (`recency_half_life_days`, default helper `450.0`) anchored strictly at `max(train_date)` (zero post-cutoff leakage). Passing `--recency-half-life-days` records `baseline_unweighted` side-by-side inside `data/processed/calibration_report_top10.json` without mutating any YAML configs.
-  - `src/wcm/features/team_scope.py` — Added `seed_unmatched_player_stubs` helper to safely append blank stub rows from `people.csv` without overwriting manual `batting_hand`/`bowling_style`/`primary_role` tags.
-  - `.github/workflows/stage2_prematch_run.yml` — Added `top_teams_only` and opt-in `apply_calibration_bias` workflow_dispatch inputs.
-  - `README.md` — Added **GitHub Push & Workflow Verification Checklist** with exact `git remote add`, `push`, `gh secret set`, and `gh workflow run` commands.
+  - `data/seeds/players_meta.csv` — `28` total rows: `8` fully tagged top-10 anchor rows (manual `batting_hand`/`bowling_style`/`primary_role` untouched) + `20` newly seeded stub rows with Cricsheet `identifier` and `key_cricinfo` ready for manual tagging.
+- **Module 1–5**:
+  - `config.py`, `cache.py`, `ingestion/cricsheet.py`, `ingestion/cricsheet_live.py`, `enrichment/weather.py`, `enrichment/crex.py`, `odds.py`, `providers/interfaces.py`, `features/venue_fallback.py`, `features/aggregator.py`, `features/team_scope.py` (with `seed_unmatched_player_stubs`), `modeling/backtest.py` & `modeling/calibrate.py` (recency decay + leakage audit), `modeling/predict.py`, `output/publisher.py`.
+- **Module 6 Half-Life Sweep & Top-20 Player Stubs**:
+  - Swept `recency_half_life_days` across `[180, 270, 365, 450]` for both Top-10 T20I (`120` holdout) and Top-10 ODI (`100` holdout) with **zero post-cutoff leakage**.
+  - Recorded full sweep and winning settings inside `data/processed/calibration_report_top10.json` (**no YAML config files auto-mutated**).
+  - Appended top-20 highest-appearance unmatched top-10 squad player stubs into `data/seeds/players_meta.csv` (`existing_before=8`, `stubs_added=20`, `total_after=28`).
 
-## Top-10 Recency Decay Calibration (`data/processed/calibration_report_top10.json`)
+## Half-Life Sweep Results (`data/processed/calibration_report_top10.json`)
 
-*(No YAML config files were auto-mutated.)*
+*(Top-10 vs Top-10, zero leakage verified on all runs, no YAML configs mutated.)*
 
-| Format | Decay | Holdout | Leakage | Model MAE | Naive MAE | RMSE | Mean Bias | Over Rate | 1σ Coverage |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **T20I** | Unweighted | `120/120` | PASS | `30.738` | `36.423` | `38.688` | `-16.551` | `69.2%` | `62.5%` |
-| **T20I** | **450d half-life** | `120/120` | PASS | **`29.611`** | `34.439` | **`37.578`** | **`-13.473`** | `70.8%` | **`65.0%`** |
-| **ODI** | Unweighted | `100/100` | PASS | `59.159` | `64.500` | `72.227` | `-28.857` | `73.0%` | `64.0%` |
-| **ODI** | **450d half-life** | `100/100` | PASS | **`52.895`** | `63.337` | **`66.711`** | **`-20.988`** | `73.0%` | `76.0%` |
+### Women's T20I (`120` holdout, `573` train)
 
-## Top-20 Unmatched Top-10 Squad Queue (by appearances)
+| Half-Life | Leakage | Model MAE | Naive MAE | RMSE | Mean Bias | Over Rate | 1σ Coverage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **180d (Winner)** | PASS | **`28.934`** | `33.603` | **`36.947`** | **`-10.800`** | **`65.8%`** | `60.8%` |
+| 270d | PASS | `29.207` | `33.987` | `37.184` | `-12.179` | `67.5%` | `62.5%` |
+| 365d | PASS | `29.432` | `34.266` | `37.428` | `-13.026` | `68.3%` | `63.3%` |
+| 450d | PASS | `29.611` | `34.439` | `37.578` | `-13.473` | `70.8%` | `65.0%` |
 
-`HC Knight` (236), `AC Jayangani` (231), `DN Wyatt` (226), `L Wolvaardt` (220), `S Luus` (220), `SW Bates` (219), `BL Mooney` (207), `HK Matthews` (204), `DB Sharma` (199), `SFM Devine` (198), `AE Jones` (195), `TT Beaumont` (193), `Nigar Sultana` (184), `GH Lewis` (180), `ML Green` (177), `JI Rodrigues` (177), `SA Campbelle` (177), `SR Taylor` (175), `CL Tryon` (172), `Nida Dar` (168).
+### Women's ODI (`100` holdout, `450` train)
+
+| Half-Life | Leakage | Model MAE | Naive MAE | RMSE | Mean Bias | Over Rate | 1σ Coverage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **180d (Winner)** | PASS | **`51.746`** | `62.343` | `66.801` | **`-15.357`** | **`63.0%`** | `77.0%` |
+| 270d | PASS | `51.969` | `62.804` | **`66.414`** | `-18.022` | `70.0%` | `77.0%` |
+| 365d | PASS | `52.443` | `63.134` | `66.509` | `-19.828` | `72.0%` | `77.0%` |
+| 450d | PASS | `52.895` | `63.337` | `66.711` | `-20.988` | `73.0%` | `76.0%` |
+
+## Seeded Top-20 Unmatched Player Stubs (`data/seeds/players_meta.csv`)
+
+`HC Knight`, `AC Jayangani`, `DN Wyatt`, `L Wolvaardt`, `SW Bates`, `S Luus`, `BL Mooney`, `HK Matthews`, `SFM Devine`, `DB Sharma`, `AE Jones`, `TT Beaumont`, `Nigar Sultana`, `GH Lewis`, `ML Green`, `JI Rodrigues`, `SA Campbelle`, `SR Taylor`, `CL Tryon`, `Nida Dar`.
+
+*(Cricsheet `identifier` and `key_cricinfo` populated; `batting_hand`, `bowling_style`, and `primary_role` left blank for manual tagging.)*
 
 ## Test Status
 
-- Passing: `24/24` (`test_recency_decay.py` added; all Module 1–5 tests passing)
+- Passing: `24/24`
 - Failing: None
 
-## Next Task
+## Next Steps
 
-1. Push repo to your private GitHub remote, add optional `GOSCORER_*` and `TELEGRAM_*` secrets, and verify the first `stage1_nightly_update.yml` and `stage2_prematch_run.yml` runs.
-2. Seed and manually tag the top-20 unmatched top-10 squad players using `seed_unmatched_player_stubs`.
-3. Optionally test shorter half-lives (e.g., `270–365` days) in `calibrate.py` to further reduce the remaining negative scoring-era bias (`-13.5` T20I / `-21.0` ODI).
+1. Push repo to your private GitHub remote (`README.md` checklist), add optional `GOSCORER_*` and `TELEGRAM_*` secrets, and verify the first `stage1_nightly_update.yml` & `stage2_prematch_run.yml` runs.
+2. Fill in `batting_hand`, `bowling_style`, and `primary_role` for the 20 seeded stubs in `data/seeds/players_meta.csv`.
