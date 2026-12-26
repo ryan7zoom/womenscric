@@ -243,7 +243,14 @@ def main() -> None:
         p_bowl = odi_ref + float(np.clip(10.0 * brpo_d[0] - 60.0 * bwpo_d[0], -30.0, 30.0))
         p_ven = odi_ref + (0.0 if model_venue == "__UNKNOWN_VENUE__" else 0.35 * float(ven_d[0]))
         pred_total = odi_ref + 0.5 * (p_elo - odi_ref) + 0.5 * (p_bowl - odi_ref) + 0.5 * (p_ven - odi_ref)
-        model_label = "ODI Locked Winner (RPO + 365d Era + Two-Step + 0.5x Elo/Bowling/Venue)"
+        model_label = "ODI Locked Winner (RPO + 365d Era + Two-Step + 0.5x Elo/Bowling/Venue + 15% Era60 Pullback)"
+
+    # Validated pullback toward recent 60-match average (improved both older and newest holdout windows)
+    era_avg_60 = float(np.mean([r.norm_total_runs for r in intl_rows[-60:]]))
+    pullback_w = 0.90 if fmt == "t20" else 0.85
+    if fmt == "t20":
+        model_label += " + 10% Era60 Pullback"
+    pred_total = pullback_w * pred_total + (1.0 - pullback_w) * era_avg_60
 
     pred_rounded = round(float(pred_total), 1)
     mae_band = 23.8 if fmt == "t20" else 43.6
