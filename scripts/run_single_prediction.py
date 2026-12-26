@@ -155,6 +155,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--venue", nargs="?", const="auto", default="auto", help="Optional venue name (blank or 'auto' uses era fallback)")
     p.add_argument("--batting-first", required=True)
     p.add_argument("--bowling-first", required=True)
+    p.add_argument("--bowling-xi", nargs="?", const="", default="", help="Optional comma-separated bowling XI for ODI spin/pace adjustment")
     p.add_argument("--pitch-note", choices=["balanced", "slow", "flat"], default="balanced")
     return p.parse_args()
 
@@ -252,6 +253,33 @@ def main() -> None:
         model_label += " + 10% Era60 Pullback"
     pred_total = pullback_w * pred_total + (1.0 - pullback_w) * era_avg_60
 
+    spin_note = "Not applied (no bowling XI given)"
+    if fmt == "odi" and (args.bowling_xi or "").strip():
+        import csv as _csv
+        spin_styles = {"OB", "SLA", "LB", "LWS", "LS", "RS"}
+        pace_styles = {"RF", "RMF", "RM", "LF", "LMF", "LM"}
+        meta_p = cfg.resolve_path("players_meta_csv")
+        bowl_map: dict[str, str] = {}
+        if meta_p.exists():
+            lines = [ln for ln in meta_p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+            for row in _csv.DictReader(lines):
+                nm = (row.get("player_name") or "").strip().lower()
+                st = (row.get("bowling_style") or "").strip()
+                if nm and st in spin_styles:
+                    bowl_map[nm] = "spin"
+                elif nm and st in pace_styles:
+                    bowl_map[nm] = "pace"
+        xi_names = [x.strip() for x in args.bowling_xi.split(",") if x.strip()]
+        matched_styles = [bowl_map[x.lower()] for x in xi_names if x.lower() in bowl_map]
+        if len(matched_styles) >= 3:
+            spin_frac = sum(1 for s in matched_styles if s == "spin") / len(matched_styles)
+            spin_adj = float(np.clip(-25.0 * (spin_frac - 0.50), -12.5, 12.5))
+            pred_total += spin_adj
+            model_label += " + Spin/Pace XI"
+            spin_note = f"{spin_adj:+.1f} runs ({int(round(spin_frac * 100))}% spin across {len(matched_styles)} matched bowlers)"
+        else:
+            spin_note = f"Skipped (only {len(matched_styles)} matched bowlers)"
+
     pred_rounded = round(float(pred_total), 1)
     mae_band = 23.8 if fmt == "t20" else 43.6
     range_low = round(pred_rounded - mae_band, 1)
@@ -270,6 +298,7 @@ def main() -> None:
         f"| **365-Day Era Average** | `{era_avg_365:.1f}` runs |",
         f"| **Past-Only Elo** | {args.batting_first}: `{bat_elo}` vs {args.bowling_first}: `{bowl_elo}` |",
         f"| **Venue Status** | {venue_status} |",
+        f"| **Spin/Pace XI (ODI)** | {spin_note} |",
         f"| **Pitch Note (context only)** | `{args.pitch_note}` (no unvalidated adjustment applied) |",
         f"| **Model** | {model_label} |",
         "",

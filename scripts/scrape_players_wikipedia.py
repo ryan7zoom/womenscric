@@ -136,23 +136,31 @@ def _parse_infobox(wikitext: str) -> tuple[str, str, str]:
 
 
 def _search_wiki_title(full_name: str, country: str, session: requests.Session) -> str | None:
-    query = f"{full_name} {country} cricketer"
+    parts = [p for p in full_name.replace(".", " ").split() if p]
+    if not parts:
+        return None
+    fn_last = parts[-1].lower()
+    first_init = parts[0][0].lower()
+    # If name is abbreviated (e.g., "EL Lamb"), search by last name + country + women cricketer
+    is_abbrev = len(parts) >= 2 and len(parts[0]) <= 3 and parts[0].isupper()
+    query = f"{parts[-1]} {country} women cricketer" if is_abbrev else f"{full_name} {country} cricketer"
     try:
         r = session.get(
             WIKI_API,
-            params={"action": "query", "list": "search", "srsearch": query, "srlimit": 3, "format": "json"},
+            params={"action": "query", "list": "search", "srsearch": query, "srlimit": 5, "format": "json"},
             timeout=15,
         )
         r.raise_for_status()
         hits = ((r.json().get("query") or {}).get("search")) or []
         if not hits:
             return None
-        fn_last = full_name.lower().split()[-1] if full_name.split() else ""
         for h in hits:
             title = str(h.get("title") or "")
             snippet = str(h.get("snippet") or "").lower()
-            if fn_last in title.lower() and ("cricket" in snippet or "cricketer" in title.lower() or "women" in snippet):
-                return title
+            t_parts = title.lower().split()
+            if fn_last in title.lower() and t_parts and t_parts[0].startswith(first_init):
+                if "cricket" in snippet or "cricketer" in title.lower() or "women" in snippet or "international" in snippet:
+                    return title
         return None
     except Exception:
         return None

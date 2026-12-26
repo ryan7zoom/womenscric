@@ -1,330 +1,330 @@
 player_id,key_cricinfo,player_name,full_name,country,batting_hand,bowling_style,primary_role
 # Seed file mapped to Cricsheet identifier, key_cricinfo, and abbreviated match-JSON names.
 # Manual batting_hand / bowling_style / primary_role tags are never overwritten by people.csv joins.
-02181d9a,749957,EL Lamb,EL Lamb,England,,,
+02181d9a,749957,EL Lamb,EL Lamb,England,RHB,OB,ALL
 037f2b86,301603,Salma Khatun,Salma Khatun,Bangladesh,RHB,OB,ALL
-0475a86b,374936,JL Jonassen,JL Jonassen,Australia,,,
-06659caa,600731,T Brits,T Brits,South Africa,,,BAT
-07248d8e,1026403,L Paul,L Paul,Ireland,,,
-0b69a844,418423,KJ Garth,KJ Garth,Australia,,,
+0475a86b,374936,JL Jonassen,JL Jonassen,Australia,LHB,SLA,BOWL
+06659caa,600731,T Brits,T Brits,South Africa,RHB,,BAT
+07248d8e,1026403,L Paul,L Paul,Ireland,LHB,SLA,BAT
+0b69a844,418423,KJ Garth,KJ Garth,Australia,RHB,RMF,ALL
 0b78b7c1,1144881,Rameen Shamim,Rameen Shamim,Pakistan,LHB,OB,BOWL
-0bb32e98,593936,L Goodall,L Goodall,South Africa,,,
+0bb32e98,593936,L Goodall,L Goodall,South Africa,LHB,RM,BAT
 0be8d603,1371667,PWDM Badalge,PWDM Badalge,Sri Lanka,,,
 0d518f89,387261,A Khaka,A Khaka,South Africa,RHB,RM,BOWL
 0d56e9a5,1204959,Tuba Hassan,Tuba Hassan,Pakistan,LHB,LB,BOWL
-108c4c09,276997,S Ismail,S Ismail,South Africa,,,
-11b78c67,1427037,S Gimhani,S Gimhani,Sri Lanka,,,
-1251a339,924289,S Nisansala,S Nisansala,Sri Lanka,,,
-130336c6,1340108,K Meso,K Meso,South Africa,,,
+108c4c09,276997,S Ismail,S Ismail,South Africa,LHB,RF,BOWL
+11b78c67,1427037,S Gimhani,S Gimhani,Sri Lanka,RHB,LWS,BOWL
+1251a339,924289,S Nisansala,S Nisansala,Sri Lanka,LHB,SLA,BOWL
+130336c6,1340108,K Meso,K Meso,South Africa,RHB,,WK_BAT
 17608a6f,420314,ML Schutt,Megan Schutt,Australia,RHB,RMF,BOWL
 19147fe0,543466,LR Down,LR Down,New Zealand,,,
 19826516,1255629,Raghvi Bist,Raghvi Bist,India,RHB,RMF,BAT
-1a510809,646767,U Raymond-Hoey,U Raymond-Hoey,Ireland,,,
-1ade138e,297085,KL Cross,KL Cross,England,,,
-1b1c23bb,1229018,J Maguire,J Maguire,Ireland,,,
-1b3718d2,442310,PM Weerakkody,PM Weerakkody,Sri Lanka,,,
-1b9d1579,774347,GH Lewis,GH Lewis,Ireland,,,
+1a510809,646767,U Raymond-Hoey,U Raymond-Hoey,Ireland,RHB,RM,BAT
+1ade138e,297085,KL Cross,KL Cross,England,RHB,RMF,BOWL
+1b1c23bb,1229018,J Maguire,J Maguire,Ireland,RHB,RM,BOWL
+1b3718d2,442310,PM Weerakkody,PM Weerakkody,Sri Lanka,LHB,,WK_BAT
+1b9d1579,774347,GH Lewis,GH Lewis,Ireland,RHB,LB,ALL
 1d6ff329,961107,D Hemalatha,D Hemalatha,India,RHB,OB,ALL
-1f1ee021,1351920,EMA McLeod,EMA McLeod,New Zealand,,,
-201fef33,597811,DB Sharma,DB Sharma,India,,,
-237ec05b,709635,RS Gayakwad,RS Gayakwad,India,,,
-2479daa6,652945,FR Davies,FR Davies,England,,,
-25ca0573,1255407,TR Sadhu,TR Sadhu,India,,,
+1f1ee021,1351920,EMA McLeod,EMA McLeod,New Zealand,RHB,OB,ALL
+201fef33,597811,DB Sharma,DB Sharma,India,LHB,OB,ALL
+237ec05b,709635,RS Gayakwad,RS Gayakwad,India,RHB,SLA,BOWL
+2479daa6,652945,FR Davies,FR Davies,England,RHB,RMF,BOWL
+25ca0573,1255407,TR Sadhu,TR Sadhu,India,RHB,RM,BOWL
 27a9eb25,1523186,Momina Riasat,Momina Riasat,Pakistan,,,
-27e003ce,329336,MM Lanning,MM Lanning,Australia,,,
+27e003ce,329336,MM Lanning,MM Lanning,Australia,RHB,RM,BAT
 27f59ff8,1208915,T Shehani,T Shehani,Sri Lanka,RHB,RMF,BOWL
 2904b4b6,572645,Aliya Riaz,Aliya Riaz,Pakistan,RHB,RM,ALL
 2a5ed897,1427355,G Kamalini,G Kamalini,India,LHB,LB,WK_BAT
 2a96675a,1514279,Eman Naseer,Eman Naseer,Pakistan,,,
-2b425403,939253,D Tucker,D Tucker,South Africa,,,
-2e4f11e9,463208,MV Waldron,MV Waldron,Ireland,,,
+2b425403,939253,D Tucker,D Tucker,South Africa,RHB,OB,ALL
+2e4f11e9,463208,MV Waldron,MV Waldron,Ireland,RHB,,WK_BAT
 2e81be88,388845,D Brown,D Brown,Australia,RHB,OB,BAT
-2f9a6bd1,474191,SS Connell,SS Connell,West Indies,,,
-2fa916b3,1371878,K Kavindi,K Kavindi,Sri Lanka,,,
+2f9a6bd1,474191,SS Connell,SS Connell,West Indies,RHB,RF,BOWL
+2fa916b3,1371878,K Kavindi,K Kavindi,Sri Lanka,RHB,RF,ALL
 318a4039,493860,MAA Sanjeewani,MAA Sanjeewani,Sri Lanka,,,
-31adb911,1146129,L Filer,L Filer,England,,,
+31adb911,1146129,L Filer,L Filer,England,RHB,RF,BOWL
 32100b2d,1142969,T Wilson,T Wilson,Australia,,,BAT
 321644de,275486,AJ Healy,Alyssa Healy,Australia,RHB,none,WK_BAT
-321c980e,769517,K Ramharack,K Ramharack,West Indies,,,
-3247d54e,1277198,S Smale,S Smale,England,,,
+321c980e,769517,K Ramharack,K Ramharack,West Indies,LHB,OB,BOWL
+3247d54e,1277198,S Smale,S Smale,England,RHB,SLA,ALL
 33946d69,1289948,SR Patil,Shreyanka Patil,India,RHB,OB,BOWL
 340202b0,517577,LCN Smith,LCN Smith,England,,,
-34304210,499254,S Jafta,S Jafta,South Africa,,,
-34b8cd68,1464463,P Rawat,P Rawat,India,,,
+34304210,499254,S Jafta,S Jafta,South Africa,RHB,,WK_BAT
+34b8cd68,1464463,P Rawat,P Rawat,India,RHB,LB,BOWL
 35828bdd,515876,AN Davidson-Richards,AN Davidson-Richards,England,RHB,RMF,ALL
-3664712e,960845,H Deol,H Deol,India,,,
+3664712e,960845,H Deol,H Deol,India,RHB,LB,BAT
 369b8bfc,1427043,C Praboda,C Praboda,Sri Lanka,,,
 36d2face,1405159,Shorifa Khatun,Shorifa Khatun,Bangladesh,RHB,OB,ALL
-3708b522,1255540,SG Satghare,SG Satghare,India,,,
+3708b522,1255540,SG Satghare,SG Satghare,India,RHB,RMF,ALL
 3827f6a2,924177,Nigar Sultana,Nigar Sultana,Bangladesh,RHB,,WK_BAT
-38b4583c,878025,LK Bell,LK Bell,England,,,
-397369e0,592593,AN Kelly,AN Kelly,Ireland,,,
+38b4583c,878025,LK Bell,LK Bell,England,RHB,RF,BOWL
+397369e0,592593,AN Kelly,AN Kelly,Ireland,RHB,RM,ALL
 39f351c6,1232213,CE Coulter Reilly,CE Coulter Reilly,Ireland,,,
-3a9e9cb2,885815,SIR Dunkley,SIR Dunkley,England,,,
-3b5a9438,916037,BAM Heath,BAM Heath,England,,,
+3a9e9cb2,885815,SIR Dunkley,SIR Dunkley,England,RHB,LB,BAT
+3b5a9438,916037,BAM Heath,BAM Heath,England,RHB,,WK_BAT
 3b770527,260229,Bismah Maroof,Bismah Maroof,Pakistan,LHB,LB,ALL
 3d42a82b,1526007,E Brathwaite,E Brathwaite,West Indies,RHB,RMF,ALL
 3d689960,1080011,Ghulam Fatima,Ghulam Fatima,Pakistan,RHB,LB,BOWL
 3dd11bb4,1404997,Humna Bilal,Humna Bilal,Pakistan,,,
-3faa312e,1204928,S Hector,S Hector,West Indies,,,
+3faa312e,1204928,S Hector,S Hector,West Indies,RHB,RM,BOWL
 400388a8,1352175,SS Sawh,SS Sawh,West Indies,,,
 406de451,769427,RS Williams,RS Williams,West Indies,,,
-41f534cd,939263,F Tunnicliffe,F Tunnicliffe,South Africa,,,
+41f534cd,939263,F Tunnicliffe,F Tunnicliffe,South Africa,RHB,,WK_BAT
 41fd2907,1325396,T Holder,T Holder,West Indies,RHB,RMF,ALL
 420d4d31,1380033,NM Meepage,NM Meepage,Sri Lanka,,,
 426eaf06,1440554,Taj Nehar,Taj Nehar,Bangladesh,RHB,OB,BAT
-4291f081,1239673,KA Knight,KA Knight,New Zealand,,,
-42d9dd09,355351,ASS Fletcher,ASS Fletcher,West Indies,,,
+4291f081,1239673,KA Knight,KA Knight,New Zealand,RHB,RM,BOWL
+42d9dd09,355351,ASS Fletcher,ASS Fletcher,West Indies,RHB,LB,BOWL
 4357f6f8,1352091,Eyman Fatima,Eyman Fatima,Pakistan,RHB,RM,BAT
 44136324,1257690,Disha Biswas,Disha Biswas,Bangladesh,RHB,RF,ALL
-443c122f,960847,TP Kanwar,TP Kanwar,India,,,
-459a7b0a,1187119,R MacDonald-Gay,R MacDonald-Gay,England,,,
+443c122f,960847,TP Kanwar,TP Kanwar,India,LHB,SLA,BOWL
+459a7b0a,1187119,R MacDonald-Gay,R MacDonald-Gay,England,RHB,RM,ALL
 45a13dcf,1289557,Pratika Rawal,Pratika Rawal,India,RHB,OB,BAT
 469eb822,1352210,Sumaiya Akter,Sumaiya Akter,Bangladesh,RHB,OB,ALL
-49dcd12c,1352456,D Vihanga,D Vihanga,Sri Lanka,,,
+49dcd12c,1352456,D Vihanga,D Vihanga,Sri Lanka,RHB,OB,ALL
 4ac6664d,340004,KADA Kanchana,KADA Kanchana,Sri Lanka,,,
-4b0e3049,661441,AA Alleyne,AA Alleyne,West Indies,,,
-4ba0289e,358259,HC Knight,HC Knight,England,,,
+4b0e3049,661441,AA Alleyne,AA Alleyne,West Indies,RHB,RM,BOWL
+4ba0289e,358259,HC Knight,HC Knight,England,RHB,OB,BAT
 4cf8708b,1204960,Syeda Aroob Shah,Syeda Aroob Shah,Pakistan,RHB,LB,BOWL
-4d4605e6,453370,CL Tryon,CL Tryon,South Africa,,,
+4d4605e6,453370,CL Tryon,CL Tryon,South Africa,RHB,SLA,ALL
 4d622fee,1464471,K Goud,K Goud,India,,,
-4de0779a,1294098,IG Sharp,IG Sharp,New Zealand,,,
+4de0779a,1294098,IG Sharp,IG Sharp,New Zealand,RHB,,WK_BAT
 4e017436,924179,Sharmin Sultana,Sharmin Sultana,Bangladesh,,,
-4e6ef14f,1176132,P Litchfield,P Litchfield,Australia,,,
-4f86926b,1094718,L Little,L Little,Ireland,,,
-50ee0500,54945,EAJ Richardson,EAJ Richardson,Ireland,,,
+4e6ef14f,1176132,P Litchfield,P Litchfield,Australia,LHB,,BAT
+4f86926b,1094718,L Little,L Little,Ireland,RHB,RM,ALL
+50ee0500,54945,EAJ Richardson,EAJ Richardson,Ireland,RHB,OB,ALL
 5215d4c3,1352170,RMAU Grimmond,RMAU Grimmond,West Indies,,,
-52d1dbc8,381258,BL Mooney,BL Mooney,Australia,,,
-52d3b7ff,429180,OU Ranasinghe,OU Ranasinghe,Sri Lanka,,,
+52d1dbc8,381258,BL Mooney,BL Mooney,Australia,LHB,none,WK_BAT
+52d3b7ff,429180,OU Ranasinghe,OU Ranasinghe,Sri Lanka,LHB,RMF,ALL
 53068b45,371185,GWHM Perera,GWHM Perera,Sri Lanka,,,
 53bb50f0,1204917,Sadia Iqbal,Sadia Iqbal,Pakistan,LHB,SLA,BOWL
-53bee17f,355349,DJS Dottin,DJS Dottin,West Indies,,,
+53bee17f,355349,DJS Dottin,DJS Dottin,West Indies,RHB,RM,ALL
 53cd8da6,372317,H Kaur,Harmanpreet Kaur,India,RHB,OB,ALL
-5463cb7a,442145,S Pandey,S Pandey,India,,,
+5463cb7a,442145,S Pandey,S Pandey,India,RHB,RM,ALL
 54719239,885781,GK Davis,GK Davis,England,,,
 550373ea,557731,WGAKK Kulasuriya,WGAKK Kulasuriya,Sri Lanka,,,
 558cdd64,627048,Fahima Khatun,Fahima Khatun,Bangladesh,RHB,LB,BOWL
 564afdcf,499247,B Bezuidenhout,B Bezuidenhout,New Zealand,,,
-575494db,1208951,GE Plimmer,GE Plimmer,New Zealand,,,
+575494db,1208951,GE Plimmer,GE Plimmer,New Zealand,RHB,RM,BAT
 57bdbc16,805059,IR James,IR James,New Zealand,,,
 5838cb64,371194,SIP Fernando,SIP Fernando,Sri Lanka,,,
 583ce32c,1464461,N Shree Charani,N Shree Charani,India,LHB,SLA,BOWL
-58593620,1255560,KS Ahuja,KS Ahuja,India,,,
-588360ee,743647,PJ Scholfield,PJ Scholfield,England,,,
-5a50471c,1135028,C Murray,C Murray,Ireland,,,
-5bb7ec70,499268,M De Ridder,M De Ridder,South Africa,,,
+58593620,1255560,KS Ahuja,KS Ahuja,India,LHB,OB,ALL
+588360ee,743647,PJ Scholfield,PJ Scholfield,England,RHB,RM,ALL
+5a50471c,1135028,C Murray,C Murray,Ireland,RHB,LB,BOWL
+5bb7ec70,499268,M De Ridder,M De Ridder,South Africa,RHB,,WK_BAT
 5bf87532,346295,Lata Mondal,Lata Mondal,Bangladesh,RHB,RM,ALL
-5c30d455,1215360,G Voll,G Voll,Australia,,,
+5c30d455,1215360,G Voll,G Voll,Australia,RHB,OB,BAT
 5d095ee8,1204963,Rubya Haider,Rubya Haider,Bangladesh,LHB,,WK_BAT
 5d2eda89,597806,S Mandhana,Smriti Mandhana,India,LHB,none,BAT
 5d428b3d,1204961,Ishma Tanjim,Ishma Tanjim,Bangladesh,RHB,OB,ALL
-5ecfab18,1229023,S Forbes,S Forbes,Ireland,,,
-5f22ccae,1289676,NSS Sharma,NSS Sharma,India,,,
-60471339,380929,LMM Tahuhu,LMM Tahuhu,New Zealand,,,
-60c250bf,1211545,IC Gaze,IC Gaze,New Zealand,,,
+5ecfab18,1229023,S Forbes,S Forbes,Ireland,RHB,OB,BAT
+5f22ccae,1289676,NSS Sharma,NSS Sharma,India,RHB,RMF,BOWL
+60471339,380929,LMM Tahuhu,LMM Tahuhu,New Zealand,RHB,RF,BOWL
+60c250bf,1211545,IC Gaze,IC Gaze,New Zealand,RHB,,WK_BAT
 639000b6,355355,CN Nation,CN Nation,West Indies,,,
 63e3b6b3,351836,M Kapp,Marizanne Kapp,South Africa,RHB,RMF,ALL
-645b2a2f,1239671,MM Penfold,MM Penfold,New Zealand,,,
+645b2a2f,1239671,MM Penfold,MM Penfold,New Zealand,RHB,RM,BOWL
 65d9b6b6,1071705,A Sutherland,A Sutherland,Australia,RHB,RMF,ALL
 66078174,924183,Nahida Akter,Nahida Akter,Bangladesh,RHB,SLA,BOWL
-6625023d,1213233,R Kanojiya,R Kanojiya,India,,,
-66498395,1229005,A Dalzell,A Dalzell,Ireland,,,
+6625023d,1213233,R Kanojiya,R Kanojiya,India,RHB,SLA,BOWL
+66498395,1229005,A Dalzell,A Dalzell,Ireland,RHB,RM,BOWL
 686362af,971203,N Mlaba,N Mlaba,South Africa,RHB,SLA,BOWL
-6900060d,1230583,K Schultz,K Schultz,West Indies,,,
-6a434bd3,53906,KH Sciver-Brunt,KH Brunt,England,,,
-6bebf334,909779,SS Grimmond,SS Grimmond,West Indies,,,
-6c3aef71,960737,RP Yadav,RP Yadav,India,,,
-6d76bc23,487007,S Luus,S Luus,South Africa,,,
+6900060d,1230583,K Schultz,K Schultz,West Indies,RHB,SLA,BOWL
+6a434bd3,53906,KH Sciver-Brunt,KH Brunt,England,RHB,RMF,ALL
+6bebf334,909779,SS Grimmond,SS Grimmond,West Indies,RHB,OB,BOWL
+6c3aef71,960737,RP Yadav,RP Yadav,India,RHB,SLA,ALL
+6d76bc23,487007,S Luus,S Luus,South Africa,RHB,LB,ALL
 6d7ca3e6,1349230,D Joseph,D Joseph,West Indies,,,
-6df697a9,1208952,FC Jonas,FC Jonas,New Zealand,,,
-6e28e586,939229,TS Sekhukhune,TS Sekhukhune,South Africa,,,
+6df697a9,1208952,FC Jonas,FC Jonas,New Zealand,RHB,SLA,BOWL
+6e28e586,939229,TS Sekhukhune,TS Sekhukhune,South Africa,LHB,RM,BOWL
 6e96c956,486995,Fargana Hoque,Fargana Hoque,Bangladesh,RHB,,BAT
 6ee11109,1341174,Umm-e-Hani,Umm-e-Hani,Pakistan,RHB,OB,BOWL
-6fa7dcd8,578114,NK Crafton,NK Crafton,West Indies,,,
+6fa7dcd8,578114,NK Crafton,NK Crafton,West Indies,LHB,LM,BAT
 712bbd92,1080264,Murshida Khatun,Murshida Khatun,Bangladesh,LHB,,BAT
 71a3b8a6,1352217,Nishita Akter Nishi,Nishita Akter Nishi,Bangladesh,RHB,OB,BOWL
-72166006,381268,GM Harris,GM Harris,Australia,,,
-721e0199,1212830,RM Ghosh,RM Ghosh,India,,,
+72166006,381268,GM Harris,GM Harris,Australia,RHB,OB,ALL
+721e0199,1212830,RM Ghosh,RM Ghosh,India,RHB,RM,WK_BAT
 724645f5,535870,Shamima Sultana,Shamima Sultana,Bangladesh,RHB,,WK_BAT
-7298db76,960853,Renuka Singh,Renuka Singh,India,,,
+7298db76,960853,Renuka Singh,Renuka Singh,India,RHB,RMF,BOWL
 72c9ad99,362356,Sidra Ameen,Sidra Ameen,Pakistan,RHB,RMF,BAT
 752183c1,343649,Jahanara Alam,Jahanara Alam,Bangladesh,RHB,RM,BOWL
-75820733,474190,CA Henry,CA Henry,West Indies,,,
-7673c908,803971,AC Kerr,AC Kerr,New Zealand,,,
-7693851c,1169661,EJ Carson,EJ Carson,New Zealand,,,
+75820733,474190,CA Henry,CA Henry,West Indies,RHB,RMF,ALL
+7673c908,803971,AC Kerr,AC Kerr,New Zealand,RHB,LB,ALL
+7693851c,1169661,EJ Carson,EJ Carson,New Zealand,RHB,OB,BOWL
 77143581,550687,S Asha,S Asha,India,,,
 771b44ed,1351946,KJ McCartney,KJ McCartney,Ireland,,,
-78fd864b,874293,EL Arlott,EL Arlott,England,,,
+78fd864b,874293,EL Arlott,EL Arlott,England,RHB,RM,BOWL
 792d0178,941809,Waheeda Akhtar,Waheeda Akhtar,Pakistan,RHB,RMF,ALL
-7b1f2542,469879,GL Adams,GL Adams,England,,,
+7b1f2542,469879,GL Adams,GL Adams,England,RHB,OB,ALL
 7b51bfa4,1195124,Fariha Trisna,Fariha Trisna,Bangladesh,RHB,LM,BOWL
-7d794fa6,1255542,SZ Thakor,SZ Thakor,India,,,
-8026ea72,883413,P Vastrakar,P Vastrakar,India,,,
-80a0cd77,1251598,BG Illing,BG Illing,New Zealand,,,
-816af623,1268281,Z James,Z James,West Indies,,,
+7d794fa6,1255542,SZ Thakor,SZ Thakor,India,RHB,RMF,BOWL
+8026ea72,883413,P Vastrakar,P Vastrakar,India,RHB,RMF,ALL
+80a0cd77,1251598,BG Illing,BG Illing,New Zealand,LHB,LM,BOWL
+816af623,1268281,Z James,Z James,West Indies,LHB,SLA,ALL
 821d7d46,941777,Umaima Sohail,Umaima Sohail,Pakistan,RHB,OB,ALL
-83558266,944393,A King,A King,Australia,,,BAT
+83558266,944393,A King,A King,Australia,RHB,LB,BAT
 843e067e,1503617,M Ayodhya,M Ayodhya,Sri Lanka,,,
-84c422e3,700557,MJ Greig,MJ Greig,New Zealand,,,
+84c422e3,700557,MJ Greig,MJ Greig,New Zealand,RHB,OB,ALL
 84fdd3cf,535868,Sharmin Akhter,Sharmin Akhter,Bangladesh,RHB,,BAT
 85021bcd,557839,H Madavi,H Madavi,Sri Lanka,,,
-865eae1f,438265,ML Green,ML Green,New Zealand,,,
+865eae1f,438265,ML Green,ML Green,New Zealand,RHB,OB,BAT
 86ae7e09,1344015,C Wyngaard,C Wyngaard,South Africa,,,
 86e80bff,1426780,Vaishnavi Sharma,Vaishnavi Sharma,India,LHB,SLA,BOWL
 86fdf668,941795,Muneeba Ali,Muneeba Ali,Pakistan,LHB,,WK_BAT
 87e5a75b,1054103,AGC Vimukthi,AGC Vimukthi,Sri Lanka,,,
 89895ae1,1352206,Shorna Akter,Shorna Akter,Bangladesh,RHB,LB,ALL
-89bbc67a,54565,SW Bates,SW Bates,New Zealand,,,
+89bbc67a,54565,SW Bates,SW Bates,New Zealand,RHB,OB,ALL
 8c218e1b,1465114,Farjana Easmin,Farjana Easmin,Bangladesh,,,
 8c2c0a03,1214078,Ayesha Naseem,Ayesha Naseem,Pakistan,RHB,RM,BAT
-8c5775f3,364413,D van Niekerk,D van Niekerk,South Africa,,,
-8ca1f93a,543550,HM Rowe,HM Rowe,New Zealand,,,
-8d1ade08,960949,M Mani,M Mani,India,,,
-8d887a02,883391,PS Punia,PS Punia,India,,,
-8f8f94fd,960695,U Chetry,U Chetry,India,,,
+8c5775f3,364413,D van Niekerk,D van Niekerk,South Africa,RHB,LB,ALL
+8ca1f93a,543550,HM Rowe,HM Rowe,New Zealand,RHB,RM,BOWL
+8d1ade08,960949,M Mani,M Mani,India,LHB,OB,ALL
+8d887a02,883391,PS Punia,PS Punia,India,RHB,RM,BAT
+8f8f94fd,960695,U Chetry,U Chetry,India,RHB,,WK_BAT
 9049ab63,1427057,MR Corteen-Coleman,MR Corteen-Coleman,England,,,
 907e5f6c,1340525,C Pavely,C Pavely,England,,,
 910dd54e,1187120,A Capsey,A Capsey,England,RHB,OB,WK_BAT
 91e217c3,1412478,Priya Mishra,Priya Mishra,India,RHB,LB,BOWL
-92b94582,1184176,J Grewcock,J Grewcock,England,,,
-92cf79a8,355359,SR Taylor,SR Taylor,West Indies,,,
-940feccc,1229017,G Dempsey,G Dempsey,Ireland,,,
-94de63bf,1145089,S Mostary,S Mostary,Bangladesh,,,
-9565fda6,1255411,AB Kaur,AB Kaur,India,,,
+92b94582,1184176,J Grewcock,J Grewcock,England,LHB,LB,ALL
+92cf79a8,355359,SR Taylor,SR Taylor,West Indies,RHB,OB,ALL
+940feccc,1229017,G Dempsey,G Dempsey,Ireland,RHB,RM,ALL
+94de63bf,1145089,S Mostary,S Mostary,Bangladesh,RHB,OB,BAT
+9565fda6,1255411,AB Kaur,AB Kaur,India,RHB,RM,ALL
 9714e764,361856,Kainat Imtiaz,Kainat Imtiaz,Pakistan,RHB,RMF,ALL
-9728fe6c,798119,TS Hasabnis,TS Hasabnis,India,,,
+9728fe6c,798119,TS Hasabnis,TS Hasabnis,India,RHB,OB,BAT
 996ed07c,1210910,M Smit,M Smit,South Africa,RHB,LMF,ALL
-99812d10,546629,H Graham,H Graham,Australia,,,
-99e23670,944373,S Molineux,S Molineux,Australia,,,
-9ab635dd,1346682,MS Kashyap,MS Kashyap,India,,,
-9af58032,1068933,JM Kerr,JM Kerr,New Zealand,,,
+99812d10,546629,H Graham,H Graham,Australia,RHB,RMF,ALL
+99e23670,944373,S Molineux,S Molineux,Australia,LHB,SLA,BOWL
+9ab635dd,1346682,MS Kashyap,MS Kashyap,India,RHB,SLA,ALL
+9af58032,1068933,JM Kerr,JM Kerr,New Zealand,RHB,RM,BOWL
 9b3b9987,1255510,AB Sharma,AB Sharma,India,,,
-9b73d523,306524,LM Kasperek,LM Kasperek,New Zealand,,,
+9b73d523,306524,LM Kasperek,LM Kasperek,New Zealand,RHB,OB,ALL
 9bd0d19d,1469047,LA McBride,LA McBride,Ireland,RHB,LB,BAT
-9c3d4e8a,960715,YH Bhatia,YH Bhatia,India,,,
+9c3d4e8a,960715,YH Bhatia,YH Bhatia,India,LHB,,WK_BAT
 9e5f4ad7,1331328,K Reyneke,K Reyneke,South Africa,,,
 9e866b59,1290105,RMVD Gunaratne,RMVD Gunaratne,Sri Lanka,,,
 9ff1e91e,1144870,Gull Feroza,Gull Feroza,Pakistan,RHB,,WK_BAT
 a0fdf513,335236,KDU Prabodhani,KDU Prabodhani,Sri Lanka,,,
-a139c379,254168,DN Wyatt,DN Wyatt,England,,,
-a2632c7c,1268602,J Glasgow,J Glasgow,West Indies,,,
-a2c23f31,924291,I Dulani,I Dulani,Sri Lanka,,,
-a3c9ef5f,683445,S Sandeepani,S Sandeepani,Sri Lanka,,,
-a4dcac97,960955,S Sajana,S Sajana,India,,,
+a139c379,254168,DN Wyatt,DN Wyatt,England,RHB,OB,ALL
+a2632c7c,1268602,J Glasgow,J Glasgow,West Indies,LHB,LMF,BOWL
+a2c23f31,924291,I Dulani,I Dulani,Sri Lanka,RHB,,BAT
+a3c9ef5f,683445,S Sandeepani,S Sandeepani,Sri Lanka,RHB,RF,ALL
+a4dcac97,960955,S Sajana,S Sajana,India,RHB,OB,ALL
 a50797a4,1332561,Marufa Akter,Marufa Akter,Bangladesh,RHB,RF,BOWL
 a51e6c6e,572638,Diana Baig,Diana Baig,Pakistan,RHB,RMF,BOWL
-a61850e6,434844,I Ranaweera,I Ranaweera,Sri Lanka,,,
+a61850e6,434844,I Ranaweera,I Ranaweera,Sri Lanka,LHB,SLA,BOWL
 a6412417,1205142,Sanjida Akter Meghla,Sanjida Akter Meghla,Bangladesh,RHB,SLA,BOWL
 a76e68af,1427035,S Kavindi,S Kavindi,Sri Lanka,,,
-a7cd72b2,424631,SA Campbelle,SA Campbelle,West Indies,,,
+a7cd72b2,424631,SA Campbelle,SA Campbelle,West Indies,RHB,RMF,WK_BAT
 a811cb83,1352168,A Munisar,A Munisar,West Indies,RHB,OB,ALL
 a9231c3f,348133,SR Taylor,,,,,
 a92763ea,343648,Rumana Ahmed,Rumana Ahmed,Bangladesh,RHB,LB,ALL
 aaf037b1,1204964,Rabeya Khan,Rabeya Khan,Bangladesh,RHB,LB,ALL
-abc9f8a4,1195947,FG Kemp,FG Kemp,England,,,
+abc9f8a4,1195947,FG Kemp,FG Kemp,England,LHB,LM,ALL
 ac0edb42,424629,B Cooper,B Cooper,West Indies,RHB,OB,ALL
 ac56b5a7,318853,AC Jayangani,AC Jayangani,Sri Lanka,,,
-ac8bca8d,1026413,L Maritz,L Maritz,Ireland,,,
+ac8bca8d,1026413,L Maritz,L Maritz,Ireland,RHB,RM,ALL
 ad3940a5,478808,Ritu Moni,Ritu Moni,Bangladesh,RHB,RM,ALL
 adb2f55e,1352113,Shawaal Zulfiqar,Shawaal Zulfiqar,Pakistan,RHB,OB,BAT
-ae79a86f,598173,KG Anderson,KG Anderson,New Zealand,,,
-aeccf5cc,663639,SJ Bruce,SJ Bruce,West Indies,,,
-b05e45e4,515874,AE Jones,AE Jones,England,,,
-b17a4a93,941933,N Shangase,N Shangase,South Africa,,,
-b2664905,297074,TT Beaumont,TT Beaumont,England,,,
-b34e0c77,885837,S Glenn,S Glenn,England,,,
-b3f7066c,1380052,S Rani,S Rani,Bangladesh,,,
-b4f73b44,418420,L Delany,L Delany,Ireland,,,
+ae79a86f,598173,KG Anderson,KG Anderson,New Zealand,RHB,OB,ALL
+aeccf5cc,663639,SJ Bruce,SJ Bruce,West Indies,LHB,RM,BOWL
+b05e45e4,515874,AE Jones,AE Jones,England,RHB,,WK_BAT
+b17a4a93,941933,N Shangase,N Shangase,South Africa,RHB,OB,BOWL
+b2664905,297074,TT Beaumont,TT Beaumont,England,RHB,,WK_BAT
+b34e0c77,885837,S Glenn,S Glenn,England,RHB,LB,BOWL
+b3f7066c,1380052,S Rani,S Rani,Bangladesh,RHB,none,BAT
+b4f73b44,418420,L Delany,L Delany,Ireland,RHB,RM,ALL
 b55fb828,631609,BMSM Kumari,BMSM Kumari,Sri Lanka,,,
-b8cce99f,439029,HNK Jensen,HNK Jensen,New Zealand,,,
-b9fec7a5,907733,M Mangru,M Mangru,West Indies,,,
-bc773c4a,1238006,KS Gautam,KS Gautam,India,,,
-bc969efb,858809,A Gardner,A Gardner,Australia,,,BAT
-bd8689b0,961179,BS Fulmali,BS Fulmali,India,,,
+b8cce99f,439029,HNK Jensen,HNK Jensen,New Zealand,RHB,RM,ALL
+b9fec7a5,907733,M Mangru,M Mangru,West Indies,RHB,OB,ALL
+bc773c4a,1238006,KS Gautam,KS Gautam,India,RHB,RM,BOWL
+bc969efb,858809,A Gardner,A Gardner,Australia,RHB,OB,BAT
+bd8689b0,961179,BS Fulmali,BS Fulmali,India,RHB,OB,ALL
 be150fc8,275487,EA Perry,Ellyse Perry,Australia,RHB,RMF,ALL
 be592751,1137543,E Marx,E Marx,South Africa,LHB,RM,ALL
 bf350134,1405003,Tasmia Rubab,Tasmia Rubab,Pakistan,RHB,LMF,BOWL
-c1f558ae,1483211,SS Upadhyay,SS Upadhyay,India,,,
-c2554b59,1022077,ME Bouchier,ME Bouchier,England,,,
-c29ada99,355356,SC Selman,SC Selman,West Indies,,,
+c1f558ae,1483211,SS Upadhyay,SS Upadhyay,India,RHB,SLA,BOWL
+c2554b59,1022077,ME Bouchier,ME Bouchier,England,RHB,RM,BAT
+c29ada99,355356,SC Selman,SC Selman,West Indies,RHB,RM,BOWL
 c347ffe6,1343643,LK Hamilton,Lucy Hamilton,Australia,LHB,LF,ALL
 c34a15e6,923703,WK Dilhari,WK Dilhari,Sri Lanka,,,
-c35739a1,1199630,S Gajnabi,S Gajnabi,West Indies,,,
-c4c374d9,556537,S Rana,Sneh Rana,India,,,
+c35739a1,1199630,S Gajnabi,S Gajnabi,West Indies,RHB,RM,BOWL
+c4c374d9,556537,S Rana,Sneh Rana,India,RHB,OB,ALL
 c5d8f3da,1465111,Afia Ashima,Afia Ashima,Bangladesh,,,
 c64b7c5b,874277,BF Smith,BF Smith,England,,,
-c6625a26,1039421,CE Dean,CE Dean,England,,,
+c6625a26,1039421,CE Dean,CE Dean,England,RHB,OB,ALL
 c736a96b,941805,Aiman Anwer,Aiman Anwer,Pakistan,RHB,RMF,BOWL
 c7fcc20b,1167624,L Jones,L Jones,South Africa,,,
-c88d3ef1,1352454,R Sewwandi,R Sewwandi,Sri Lanka,,,
-c8b0b64c,1346697,FDM Devonshire,FDM Devonshire,New Zealand,,,
+c88d3ef1,1352454,R Sewwandi,R Sewwandi,Sri Lanka,LHB,RMF,ALL
+c8b0b64c,1346697,FDM Devonshire,FDM Devonshire,New Zealand,LHB,SLA,ALL
 c981d3c2,941803,Nashra Sandhu,Nashra Sandhu,Pakistan,RHB,SLA,BOWL
 ca3ded6f,500733,Sidra Nawaz,Sidra Nawaz,Pakistan,RHB,,WK_BAT
-ca5acfa4,381311,TM McGrath,TM McGrath,Australia,,,
-cb08b611,883405,JI Rodrigues,JI Rodrigues,India,,,
+ca5acfa4,381311,TM McGrath,TM McGrath,Australia,RHB,RM,ALL
+cb08b611,883405,JI Rodrigues,JI Rodrigues,India,RHB,OB,BAT
 ccaa3434,1208961,A Hlubi,A Hlubi,South Africa,RHB,RM,BOWL
-cd62f670,874173,MK Villiers,MK Villiers,England,,,
+cd62f670,874173,MK Villiers,MK Villiers,England,RHB,OB,BOWL
 cdb82f1c,878039,S Ecclestone,Sophie Ecclestone,England,RHB,SLA,BOWL
 ce85fcaf,364368,M Klaas,M Klaas,South Africa,,,
-cefad9fd,1184099,HL Baker,HL Baker,England,,,
+cefad9fd,1184099,HL Baker,HL Baker,England,RHB,LB,BOWL
 cf33e1ce,492674,Song Yangyang,Song Yangyang,West Indies,,,
-d2763568,886203,DR Gibson,DR Gibson,England,,,
+d2763568,886203,DR Gibson,DR Gibson,England,RHB,RM,ALL
 d2b1f515,1163087,A Dercksen,A Dercksen,South Africa,RHB,RM,ALL
-d32cf49a,474308,HK Matthews,HK Matthews,West Indies,,,
+d32cf49a,474308,HK Matthews,HK Matthews,West Indies,RHB,OB,ALL
 d58e9bfb,1444444,A Tector,A Tector,Ireland,RHB,OB,BAT
-d5eb8b84,701751,RA Mair,RA Mair,New Zealand,,,
+d5eb8b84,701751,RA Mair,RA Mair,New Zealand,RHB,RM,BOWL
 d6164dc0,769485,Q Joseph,Q Joseph,West Indies,,,
 d661bc57,1352457,M Nanayakkara,M Nanayakkara,Sri Lanka,,,
 d7dc5c12,1429513,Habiba Islam,Habiba Islam,Bangladesh,RHB,RM,BOWL
-d8f20ba5,1150585,O Prendergast,O Prendergast,Ireland,,,
+d8f20ba5,1150585,O Prendergast,O Prendergast,Ireland,RHB,RM,ALL
 d8f59089,1182523,Shafali Verma,Shafali Verma,India,RHB,OB,BAT
 d921449d,346680,Javeria Khan,Javeria Khan,Pakistan,RHB,OB,ALL
-d945db3e,1068284,NH Patel,NH Patel,New Zealand,,,
+d945db3e,1068284,NH Patel,NH Patel,New Zealand,RHB,OB,BOWL
 da4f9274,1352171,N Cumberbatch,N Cumberbatch,West Indies,,,
 dc596fac,572633,Iram Javed,Iram Javed,Pakistan,RHB,RMF,BAT
 dcf0e8f4,482506,A Bosch,A Bosch,South Africa,RHB,RF,ALL
-de69af96,231740,SFM Devine,SFM Devine,New Zealand,,,
-def7b1bb,1094717,R Stokell,R Stokell,Ireland,,,
+de69af96,231740,SFM Devine,SFM Devine,New Zealand,RHB,RM,ALL
+def7b1bb,1094717,R Stokell,R Stokell,Ireland,RHB,RM,BAT
 df9cdebf,1171433,M Gaur,M Gaur,England,RHB,LM,BOWL
-dff806f4,381217,NJ Carey,NJ Carey,Australia,,,
-e04fb55d,683433,M Shehani,M Shehani,Sri Lanka,,,
+dff806f4,381217,NJ Carey,NJ Carey,Australia,LHB,RM,ALL
+e04fb55d,683433,M Shehani,M Shehani,Sri Lanka,RHB,RMF,BOWL
 e15f4fa4,915489,Ayesha Zafar,Ayesha Zafar,Pakistan,RHB,LB,BAT
 e179aae0,1255374,BM Anusha,BM Anusha,India,,,
 e1dd130e,1351941,AA Harrison,AA Harrison,Ireland,,,
-e22f8ec1,1352172,JKC Claxton,JKC Claxton,West Indies,,,
-e4a71d18,592594,PM Inglis,PM Inglis,New Zealand,,,
+e22f8ec1,1352172,JKC Claxton,JKC Claxton,West Indies,LHB,RM,BOWL
+e4a71d18,592594,PM Inglis,PM Inglis,New Zealand,RHB,RM,WK_BAT
 e4ff6a62,1480245,Saira Jabeen,Saira Jabeen,Pakistan,,,
 e5b17517,1146066,IECM Wong,IECM Wong,England,,,
-e60f81c9,922481,L Wolvaardt,L Wolvaardt,South Africa,,,
+e60f81c9,922481,L Wolvaardt,L Wolvaardt,South Africa,RHB,none,BAT
 e6f05a84,1352221,Juairiya Ferdous,Juairiya Ferdous,Bangladesh,,,
 e8fa03ed,1229014,A Hunter,A Hunter,Ireland,RHB,,WK_BAT
-ea544967,939249,N de Klerk,N de Klerk,South Africa,,,
+ea544967,939249,N de Klerk,N de Klerk,South Africa,RHB,RM,ALL
 ea9c54de,1144886,Fatima Sana,Fatima Sana,Pakistan,RHB,RMF,ALL
 eadc8924,960867,A Reddy,A Reddy,India,RHB,RMF,ALL
 ec691a5b,1321016,EMKNH Senavirathna,EMKNH Senavirathna,Sri Lanka,,,
-eca08a1d,966965,BG Armstrong,BG Armstrong,New Zealand,,,
-ecbcfef6,1371669,M Madara,M Madara,Sri Lanka,,,
+eca08a1d,966965,BG Armstrong,BG Armstrong,New Zealand,RHB,RM,ALL
+ecbcfef6,1371669,M Madara,M Madara,Sri Lanka,RHB,RM,BOWL
 ed840f44,333355,Nida Dar,Nida Dar,Pakistan,RHB,OB,ALL
-ef2bcebf,1094720,S MacMahon,S MacMahon,Ireland,,,
-ef70a34b,1071711,TJ Vlaeminck,TJ Vlaeminck,Australia,,,
-efb6cb2a,594654,BM Halliday,BM Halliday,New Zealand,,,
-f05167d2,715351,HJ Armitage,HJ Armitage,England,,,
-f0b4294e,557764,NND de Silva,NND de Silva,Sri Lanka,,,
-f0b4e47d,946057,G Wareham,G Wareham,Australia,,,
+ef2bcebf,1094720,S MacMahon,S MacMahon,Ireland,RHB,RM,ALL
+ef70a34b,1071711,TJ Vlaeminck,TJ Vlaeminck,Australia,RHB,RF,BOWL
+efb6cb2a,594654,BM Halliday,BM Halliday,New Zealand,LHB,RM,ALL
+f05167d2,715351,HJ Armitage,HJ Armitage,England,RHB,LB,ALL
+f0b4294e,557764,NND de Silva,NND de Silva,Sri Lanka,RHB,RM,ALL
+f0b4e47d,946057,G Wareham,G Wareham,Australia,RHB,LB,ALL
 f176e421,709839,Meghna Singh,Meghna Singh,India,RHB,RM,BOWL
 f19c8dc0,1315572,Sadaf Shamas,Sadaf Shamas,Pakistan,RHB,RM,BAT
 f2670a3d,1346729,Dilara Akter,Dilara Akter,Bangladesh,RHB,,WK_BAT
-f2c1f0e5,597815,S Ishaque,S Ishaque,India,,,
+f2c1f0e5,597815,S Ishaque,S Ishaque,India,LHB,SLA,BOWL
 f3a18a0c,515905,NR Sciver,Nat Sciver-Brunt,England,RHB,RM,ALL
-f888a374,1351945,AK Maguire,AK Maguire,Ireland,,,
+f888a374,1351945,AK Maguire,AK Maguire,Ireland,RHB,SLA,BOWL
 f8e27d4a,631722,H Karunaratne,H Karunaratne,Sri Lanka,,,
-f9ded29b,709837,DP Vaidya,DP Vaidya,India,,,
+f9ded29b,709837,DP Vaidya,DP Vaidya,India,LHB,LB,ALL
 fa0bf9d9,960673,K Anjali Sarvani,K Anjali Sarvani,India,,,
-fa6e2cb3,1229016,FA Sargent,FA Sargent,Ireland,,,
+fa6e2cb3,1229016,FA Sargent,FA Sargent,Ireland,,none,BAT
 fa8a3eb0,1125059,Natalia Pervaiz,Natalia Pervaiz,Pakistan,RHB,RM,ALL
 fa948618,1051219,Jannatul Ferdus,Jannatul Ferdus,Bangladesh,RHB,OB,ALL
 faef39c1,1204957,Najiha Alvi,Najiha Alvi,Pakistan,RHB,,WK_BAT
 fb0c0bcc,1371855,Sultana Khatun,Sultana Khatun,Bangladesh,RHB,OB,BOWL
-fb9a8cc3,1214080,CS Fraser,CS Fraser,West Indies,,,
-ff20c3ed,1331329,S Naidu,S Naidu,South Africa,,,
-ffd5fcd8,1229015,A Canning,A Canning,Ireland,,,
+fb9a8cc3,1214080,CS Fraser,CS Fraser,West Indies,LHB,RMF,ALL
+ff20c3ed,1331329,S Naidu,S Naidu,South Africa,RHB,LB,ALL
+ffd5fcd8,1229015,A Canning,A Canning,Ireland,RHB,RM,BOWL
