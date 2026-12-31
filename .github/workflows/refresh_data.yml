@@ -40,6 +40,9 @@ jobs:
               "data/raw/wbbl.zip": "https://cricsheet.org/downloads/wbb_json.zip",
               "data/raw/wpl.zip": "https://cricsheet.org/downloads/wpl_json.zip",
               "data/raw/w_hundred.zip": "https://cricsheet.org/downloads/hnd_female_json.zip",
+              "data/raw/w_super_smash.zip": "https://cricsheet.org/downloads/ssm_female_json.zip",
+              "data/raw/w_t20_blast.zip": "https://cricsheet.org/downloads/wtb_json.zip",
+              "data/raw/wcpl.zip": "https://cricsheet.org/downloads/wcl_json.zip",
           }
 
           for rel_path, url in feeds.items():
@@ -62,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/w_t20i.zip data/raw/w_odi.zip data/raw/wbbl.zip data/raw/wpl.zip data/raw/w_hundred.zip
+          git add data/raw/w_t20i.zip data/raw/w_odi.zip data/raw/wbbl.zip data/raw/wpl.zip data/raw/w_hundred.zip data/raw/w_super_smash.zip data/raw/w_t20_blast.zip data/raw/wcpl.zip
           if git diff --cached --quiet; then
             echo "No data changes detected."
           else

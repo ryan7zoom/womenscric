@@ -1,0 +1,89 @@
+name: "Predict League Match (Manual)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "Women's T20 tournament"
+        required: true
+        type: choice
+        default: w_super_smash
+        options:
+          - w_super_smash
+          - wbbl
+          - wpl
+          - w_hundred
+          - w_t20_blast
+          - wcpl
+      batting_first:
+        description: "Team batting 1st (exact name, e.g. Auckland, Wellington, Otago)"
+        required: true
+        type: string
+      bowling_first:
+        description: "Team bowling 1st (exact name, e.g. Canterbury, Central Districts)"
+        required: true
+        type: string
+      pitch_note:
+        description: "Manual pitch context label (no run adjustment applied)"
+        required: true
+        type: choice
+        default: balanced
+        options:
+          - balanced
+          - slow
+          - flat
+      venue:
+        description: "Venue name (optional; leave blank if unknown)"
+        required: false
+        type: string
+        default: ""
+      date:
+        description: "Match date DD-MM-YYYY (or YYYY-MM-DD; blank = today UTC)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  predict_league:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install minimal packages
+        run: pip install numpy requests PyYAML pandas pyarrow
+
+      - name: Run standalone league 1st-innings prediction
+        env:
+          PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_LEAGUE: ${{ github.event.inputs.league }}
+          INPUT_BATTING_FIRST: ${{ github.event.inputs.batting_first }}
+          INPUT_BOWLING_FIRST: ${{ github.event.inputs.bowling_first }}
+          INPUT_PITCH_NOTE: ${{ github.event.inputs.pitch_note }}
+          INPUT_VENUE: ${{ github.event.inputs.venue }}
+          INPUT_DATE: ${{ github.event.inputs.date }}
+        run: |
+          TMP_OUT=$(mktemp)
+          python scripts/run_league_prediction.py \
+            --league "$INPUT_LEAGUE" \
+            --batting-first "$INPUT_BATTING_FIRST" \
+            --bowling-first "$INPUT_BOWLING_FIRST" \
+            --pitch-note "$INPUT_PITCH_NOTE" \
+            --venue "${INPUT_VENUE:-auto}" \
+            --date "$INPUT_DATE" | tee "$TMP_OUT"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ ! -s "$GITHUB_STEP_SUMMARY" ]; then
+            cat "$TMP_OUT" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$TMP_OUT"

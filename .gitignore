@@ -21,6 +21,9 @@ data/raw/*.zip
 !data/raw/wbbl.zip
 !data/raw/wpl.zip
 !data/raw/w_hundred.zip
+!data/raw/w_super_smash.zip
+!data/raw/w_t20_blast.zip
+!data/raw/wcpl.zip
 data/raw/extracted/
 
 # Local scratch logs, temp caches, and large generated artifacts

@@ -24,11 +24,27 @@ cricsheet_sources:
       weight: 0.85
       tier: franchise
       note: "100-ball format: normalize rates per ball / per 6 balls before pooling."
+    - id: w_super_smash
+      label: "Women's Super Smash (NZ)"
+      url: "https://cricsheet.org/downloads/ssm_female_json.zip"
+      weight: 0.75
+      tier: franchise
+    - id: w_t20_blast
+      label: "Women's T20 Blast (ENG)"
+      url: "https://cricsheet.org/downloads/wtb_json.zip"
+      weight: 0.70
+      tier: regional
+    - id: wcpl
+      label: "Women's Caribbean Premier League"
+      url: "https://cricsheet.org/downloads/wcl_json.zip"
+      weight: 0.75
+      tier: franchise
     - id: cec
       label: "Charlotte Edwards Cup"
       url: "https://cricsheet.org/downloads/cec_json.zip"
       weight: 0.60
       tier: regional
+      note: "Legacy England regional T20 competition (2021-2024; replaced by Women's T20 Blast)."
 
   odi:
     - id: w_odi
