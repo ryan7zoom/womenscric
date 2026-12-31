@@ -406,6 +406,124 @@
       border: 1px solid var(--border);
       white-space: nowrap;
     }
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 620px) {
+      .squad-grid { grid-template-columns: 1fr; }
+    }
+    .squad-panel {
+      background: var(--surface-2);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .squad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .squad-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .squad-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 4px 9px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--surface-3); }
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .player-row:hover { background: var(--surface-3); }
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .player-left input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .player-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tag.pos { background: var(--positive-bg); color: var(--positive); }
+    .tag.neg { background: var(--negative-bg); color: var(--negative); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 13px;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
     .loading {
       text-align: center;
       padding: 36px 20px;
@@ -475,6 +593,50 @@
           <div class="swap-row">
             <button class="icon-btn" id="swapBtn" type="button">⇄ Swap batting &amp; bowling</button>
             <span class="tiny-note">Updates instantly — no GitHub run needed.</span>
+          </div>
+        </div>
+      </details>
+
+      <!-- Squad / Playing XI Selector (Collapsible Card) -->
+      <details class="card" id="squadCard">
+        <summary>
+          <span class="sum-left">Squad &amp; Playing XI (Optional)</span>
+          <span class="badge" id="xiBadge">Default last XI</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="toggle-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="useXiToggle" checked />
+              <span>Adjust total when players change from last XI</span>
+            </label>
+            <span class="tiny-note" id="xiAlphaNote">New / low-sample players stay neutral (0.0).</span>
+          </div>
+          <div class="squad-grid">
+            <div class="squad-panel">
+              <div class="squad-head">
+                <span class="squad-title" id="batSquadTitle">Batting 1st Squad</span>
+                <span class="tag" id="batCount">0 / 0</span>
+              </div>
+              <div class="squad-actions">
+                <button class="mini-btn" type="button" id="batAllBtn">Select all</button>
+                <button class="mini-btn" type="button" id="batLastBtn">Last XI</button>
+                <button class="mini-btn" type="button" id="batClearBtn">Clear</button>
+              </div>
+              <div class="player-list" id="batSquadList"></div>
+            </div>
+            <div class="squad-panel">
+              <div class="squad-head">
+                <span class="squad-title" id="bowlSquadTitle">Bowling 1st Squad</span>
+                <span class="tag" id="bowlCount">0 / 0</span>
+              </div>
+              <div class="squad-actions">
+                <button class="mini-btn" type="button" id="bowlAllBtn">Select all</button>
+                <button class="mini-btn" type="button" id="bowlLastBtn">Last XI</button>
+                <button class="mini-btn" type="button" id="bowlClearBtn">Clear</button>
+              </div>
+              <div class="player-list" id="bowlSquadList"></div>
+            </div>
           </div>
         </div>
       </details>
@@ -634,7 +796,108 @@
       });
 
       renderStaticCards(comp);
+      renderSquads();
       updatePrediction();
+    }
+
+    let batSelected = new Set();
+    let bowlSelected = new Set();
+
+    function getTeamSquad(team) {
+      const comp = DATA.competitions[currentId];
+      return (comp.squads && comp.squads[team]) || [];
+    }
+
+    function defaultXiSet(squad) {
+      const last = squad.filter((p) => p.last_xi).map((p) => p.name);
+      return new Set(last.length ? last : squad.slice(0, 11).map((p) => p.name));
+    }
+
+    function renderSingleSquad(side, team, listEl, countEl, selectedSet) {
+      const comp = DATA.competitions[currentId];
+      const squad = getTeamSquad(team);
+      const scale = comp.id === "w_hundred" ? 100 / 120 : 1;
+      const isBat = side === "bat";
+      countEl.textContent = `${selectedSet.size} / ${squad.length}`;
+
+      if (!squad.length) {
+        listEl.innerHTML = `<div class="tiny-note">No recent squad stored for ${team}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = squad.map((p) => {
+        const checked = selectedSet.has(p.name) ? "checked" : "";
+        const rawDelta = isBat ? p.bat_d : p.bowl_d;
+        const share = (rawDelta * scale) / 11.0; // per-player share of XI average
+        const hasStat = isBat ? p.bat_b >= 20 : p.bowl_b >= 20;
+        let badgeHtml = `<span class="tag">neutral</span>`;
+        if (hasStat) {
+          const sign = share >= 0 ? "+" : "";
+          const cls = isBat ? (share >= 0 ? "pos" : "neg") : (share <= 0 ? "pos" : "neg");
+          badgeHtml = `<span class="tag ${cls}">${sign}${share.toFixed(1)}</span>`;
+        }
+        const styleTag = !isBat && p.style ? `<span class="tag">${p.style}</span>` : "";
+        return `
+          <label class="player-row">
+            <span class="player-left">
+              <input type="checkbox" data-side="${side}" data-player="${p.name.replace(/"/g, "&quot;")}" ${checked} />
+              <span class="player-name">${p.name}</span>
+            </span>
+            <span style="display:flex; gap:4px; align-items:center;">${styleTag}${badgeHtml}</span>
+          </label>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const nm = e.target.getAttribute("data-player");
+          if (e.target.checked) selectedSet.add(nm);
+          else selectedSet.delete(nm);
+          countEl.textContent = `${selectedSet.size} / ${squad.length}`;
+          updatePrediction();
+        });
+      });
+    }
+
+    function renderSquads(keepSelection = false) {
+      const bat = $("batSelect").value;
+      const bowl = $("bowlSelect").value;
+      const batSq = getTeamSquad(bat);
+      const bowlSq = getTeamSquad(bowl);
+      if (!keepSelection) {
+        batSelected = defaultXiSet(batSq);
+        bowlSelected = defaultXiSet(bowlSq);
+      }
+      $("batSquadTitle").textContent = `${bat} (bat 1st)`;
+      $("bowlSquadTitle").textContent = `${bowl} (bowl 1st)`;
+      renderSingleSquad("bat", bat, $("batSquadList"), $("batCount"), batSelected);
+      renderSingleSquad("bowl", bowl, $("bowlSquadList"), $("bowlCount"), bowlSelected);
+    }
+
+    function computeXiAdjustment() {
+      const comp = DATA.competitions[currentId];
+      if (!$("useXiToggle").checked) return 0;
+      const bat = $("batSelect").value;
+      const bowl = $("bowlSelect").value;
+      const scale = comp.id === "w_hundred" ? 100 / 120 : 1;
+      const alpha = Number(comp.xi_alpha || 0.25);
+
+      const calcDelta = (squad, selectedSet, isBat) => {
+        if (!squad.length || !selectedSet.size) return 0;
+        const defSet = defaultXiSet(squad);
+        const avgFor = (nameSet) => {
+          const picked = squad.filter((p) => nameSet.has(p.name));
+          if (!picked.length) return 0;
+          const sum = picked.reduce((acc, p) => acc + (isBat ? (p.bat_b >= 20 ? p.bat_d : 0) : (p.bowl_b >= 20 ? p.bowl_d : 0)), 0);
+          return (sum / picked.length) * scale;
+        };
+        return avgFor(selectedSet) - avgFor(defSet);
+      };
+
+      const dBat = calcDelta(getTeamSquad(bat), batSelected, true);
+      const dBowl = calcDelta(getTeamSquad(bowl), bowlSelected, false);
+      const adj = alpha * (dBat + dBowl);
+      return Math.max(-25, Math.min(25, Math.round(adj * 10) / 10));
     }
 
     function renderStaticCards(comp) {
@@ -690,6 +953,7 @@
       if (bat === bowl && comp.teams.length > 1) {
         const alt = comp.teams.find((t) => t !== bat);
         $("bowlSelect").value = alt;
+        renderSquads();
         return updatePrediction();
       }
 
@@ -697,8 +961,11 @@
       const m = comp.matchups[key] || { pred: comp.base_avg, rpo_adj: 0, elo_adj: 0, extra_adj: 0 };
       const vObj = comp.venues.find((v) => v.name === vName);
       const vAdj = vObj ? Number(vObj.adj) : 0;
+      const xiAdj = computeXiAdjustment();
 
-      const total = Math.round((m.pred + vAdj) * 10) / 10;
+      $("xiBadge").textContent = Math.abs(xiAdj) < 0.05 ? "Default last XI (0.0)" : `XI tweak ${fmtSigned(xiAdj)}`;
+
+      const total = Math.round((m.pred + vAdj + xiAdj) * 10) / 10;
       const low = Math.round((total - comp.mae) * 10) / 10;
       const high = Math.round((total + comp.mae) * 10) / 10;
 
@@ -737,25 +1004,56 @@
           <div class="mini-val ${m.elo_adj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(m.elo_adj)}</div>
         </div>
         <div class="mini-card">
-          <div class="mini-label">${vName ? "Venue Effect" : "Extra / Collapse Adj"}</div>
-          <div class="mini-val ${(vName ? vAdj : m.extra_adj) >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(vName ? vAdj : m.extra_adj)}</div>
+          <div class="mini-label">Playing XI Swap Tweak</div>
+          <div class="mini-val ${xiAdj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(xiAdj)}</div>
         </div>
       `;
-      $("breakdownNote").textContent = vName
-        ? `Matched venue: ${vName} (${vObj ? vObj.matches : 0} past games).`
-        : "No specific venue selected — using the overall scoring average.";
+      const parts = [];
+      parts.push(vName ? `Venue ${vName}: ${fmtSigned(vAdj)}.` : "No specific venue selected — using overall average.");
+      parts.push(Math.abs(xiAdj) < 0.05 ? "Using default last XI (0.0 swap tweak)." : `Squad changes shifted total by ${fmtSigned(xiAdj)}.`);
+      $("breakdownNote").textContent = parts.join(" ");
     }
 
-    $("batSelect").addEventListener("change", updatePrediction);
-    $("bowlSelect").addEventListener("change", updatePrediction);
+    $("batSelect").addEventListener("change", () => { renderSquads(); updatePrediction(); });
+    $("bowlSelect").addEventListener("change", () => { renderSquads(); updatePrediction(); });
     $("venueSelect").addEventListener("change", updatePrediction);
     $("pitchSelect").addEventListener("change", updatePrediction);
+    $("useXiToggle").addEventListener("change", updatePrediction);
+
+    $("batAllBtn").addEventListener("click", () => {
+      batSelected = new Set(getTeamSquad($("batSelect").value).map((p) => p.name));
+      renderSquads(true); updatePrediction();
+    });
+    $("batLastBtn").addEventListener("click", () => {
+      batSelected = defaultXiSet(getTeamSquad($("batSelect").value));
+      renderSquads(true); updatePrediction();
+    });
+    $("batClearBtn").addEventListener("click", () => {
+      batSelected = new Set();
+      renderSquads(true); updatePrediction();
+    });
+    $("bowlAllBtn").addEventListener("click", () => {
+      bowlSelected = new Set(getTeamSquad($("bowlSelect").value).map((p) => p.name));
+      renderSquads(true); updatePrediction();
+    });
+    $("bowlLastBtn").addEventListener("click", () => {
+      bowlSelected = defaultXiSet(getTeamSquad($("bowlSelect").value));
+      renderSquads(true); updatePrediction();
+    });
+    $("bowlClearBtn").addEventListener("click", () => {
+      bowlSelected = new Set();
+      renderSquads(true); updatePrediction();
+    });
 
     $("swapBtn").addEventListener("click", () => {
       const a = $("batSelect").value;
       const b = $("bowlSelect").value;
+      const oldBat = batSelected;
+      batSelected = bowlSelected;
+      bowlSelected = oldBat;
       $("batSelect").value = b;
       $("bowlSelect").value = a;
+      renderSquads(true);
       updatePrediction();
     });
 

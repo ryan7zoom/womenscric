@@ -9,8 +9,10 @@ Automatically runs in `.github/workflows/refresh_data.yml` after every Cricsheet
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
+import zipfile
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -376,11 +378,153 @@ def _build_league(all_rows: list[RichMatch1st], sid: str, today_dt: datetime) ->
     }
 
 
+def _load_player_styles(cfg: Any) -> dict[str, str]:
+    spin_styles = {"OB", "SLA", "LB", "LWS", "LS", "RS"}
+    pace_styles = {"RF", "RMF", "RM", "LF", "LMF", "LM"}
+    meta_p = cfg.resolve_path("players_meta_csv")
+    out: dict[str, str] = {}
+    if not meta_p.exists():
+        return out
+    lines = [ln for ln in meta_p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    for row in csv.DictReader(lines):
+        nm = (row.get("player_name") or "").strip().lower()
+        st = (row.get("bowling_style") or "").strip()
+        if not nm:
+            continue
+        if st in spin_styles:
+            out[nm] = "spin"
+        elif st in pace_styles:
+            out[nm] = "pace"
+    return out
+
+
+def _build_squads_and_ratings(
+    raw_dir: Path,
+    zips: list[str],
+    is_odi: bool,
+    styles: dict[str, str],
+) -> tuple[dict[str, dict[str, list[dict[str, Any]]]]]:
+    """Compute cross-league shrunk ball-by-ball player ratings and latest 18-player squads.
+
+    Low-sample or debut players (< 20 balls) are explicitly marked neutral (0.0 delta)
+    so they never skew predictions.
+    """
+    prior = 240.0 if is_odi else 120.0
+    scale_balls = 300.0 if is_odi else 120.0
+
+    pl_bat: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    pl_bowl: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    lg_br = lg_bb = lg_or = lg_ob = 0.0
+    # (comp_id, team) -> list of (date, players_list)
+    team_hist: dict[tuple[str, str], list[tuple[str, list[str]]]] = defaultdict(list)
+
+    for zn in zips:
+        zp = raw_dir / zn
+        if not zp.exists():
+            continue
+        sid = zp.stem
+        comp_id = "t20i" if sid == "w_t20i" else ("odi" if sid == "w_odi" else sid)
+        with zipfile.ZipFile(zp, "r") as zf:
+            for name in sorted(zf.namelist()):
+                if not name.endswith(".json"):
+                    continue
+                d = json.load(zf.open(name))
+                info = d.get("info", {})
+                dates = info.get("dates", [])
+                teams = info.get("teams", [])
+                inns = d.get("innings", [])
+                pm = info.get("players", {})
+                if not dates or len(teams) != 2 or not inns:
+                    continue
+                d_str = str(dates[0])
+                for t in teams:
+                    ps = list(pm.get(t, []))
+                    if ps:
+                        team_hist[(comp_id, str(t))].append((d_str, ps))
+
+                if (info.get("outcome") or {}).get("method") or len(inns) < 2:
+                    continue
+                for ov in inns[0].get("overs", []):
+                    for dl in ov.get("deliveries", []):
+                        rs = dl.get("runs", {})
+                        tot = int(rs.get("total", 0))
+                        br = int(rs.get("batter", 0))
+                        ext = dl.get("extras", {})
+                        iw = "wides" in ext
+                        inb = "noballs" in ext
+                        il = not (iw or inb)
+                        b = dl.get("batter")
+                        bo = dl.get("bowler")
+                        if b:
+                            pl_bat[b][0] += br
+                            lg_br += br
+                            if not iw:
+                                pl_bat[b][1] += 1
+                                lg_bb += 1
+                        if bo:
+                            r_con = tot - int(ext.get("byes", 0)) - int(ext.get("legbyes", 0))
+                            pl_bowl[bo][0] += r_con
+                            lg_or += r_con
+                            if il:
+                                pl_bowl[bo][1] += 1
+                                lg_ob += 1
+
+    avg_b = lg_br / max(lg_bb, 1.0)
+    avg_o = lg_or / max(lg_ob, 1.0)
+
+    squads_by_comp: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(dict)
+    for (comp_id, team), entries in team_hist.items():
+        entries.sort(key=lambda x: x[0])
+        last_xi = set(entries[-1][1])
+        seen: list[str] = []
+        seen_set: set[str] = set()
+        # Walk backwards through last 6 matches to build ~15-18 player recent squad
+        for _, ps in reversed(entries[-6:]):
+            for p in ps:
+                if p not in seen_set:
+                    seen.append(p)
+                    seen_set.add(p)
+                if len(seen) >= 18:
+                    break
+            if len(seen) >= 18:
+                break
+
+        items: list[dict[str, Any]] = []
+        for p in seen:
+            br, bb = pl_bat[p]
+            or_, ob = pl_bowl[p]
+            is_bat_ok = bb >= 20
+            is_bowl_ok = ob >= 20
+            bat_d = ((br + prior * avg_b) / (bb + prior) - avg_b) * scale_balls if is_bat_ok else 0.0
+            bowl_d = ((or_ + prior * avg_o) / (ob + prior) - avg_o) * scale_balls if is_bowl_ok else 0.0
+            items.append({
+                "name": p,
+                "last_xi": p in last_xi,
+                "bat_d": round(bat_d, 1),
+                "bowl_d": round(bowl_d, 1),
+                "bat_b": int(bb),
+                "bowl_b": int(ob),
+                "neutral": not (is_bat_ok or is_bowl_ok),
+                "style": styles.get(p.lower(), ""),
+            })
+        # Sort so last XI players appear first
+        items.sort(key=lambda x: (0 if x["last_xi"] else 1, x["name"]))
+        squads_by_comp[comp_id][team] = items
+
+    return (squads_by_comp,)
+
+
 def main() -> None:
     cfg = load_config()
     scope = TeamScopeConfig.from_config(cfg)
     all_rows, _ = _load_all_feeds(cfg, scope)
     today_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    raw_dir = cfg.resolve_path("raw_dir")
+    styles = _load_player_styles(cfg)
+
+    t20_zips = ["w_t20i.zip", "wbbl.zip", "wpl.zip", "w_hundred.zip", "w_super_smash.zip", "w_t20_blast.zip", "wcpl.zip"]
+    (t20_squads,) = _build_squads_and_ratings(raw_dir, t20_zips, is_odi=False, styles=styles)
+    (odi_squads,) = _build_squads_and_ratings(raw_dir, ["w_odi.zip"], is_odi=True, styles=styles)
 
     competitions: dict[str, Any] = {
         "t20i": _build_international(all_rows, cfg, "t20i", today_dt),
@@ -388,6 +532,22 @@ def main() -> None:
     }
     for sid in LEAGUE_META:
         competitions[sid] = _build_league(all_rows, sid, today_dt)
+
+    # Attach recent squads, cross-league ratings, and validated XI weights
+    alpha_map = {
+        "t20i": 0.50,
+        "odi": 0.60,
+        "w_super_smash": 0.25,
+        "wbbl": 0.25,
+        "wpl": 0.25,
+        "w_hundred": 0.25,
+        "w_t20_blast": 0.25,
+        "wcpl": 0.25,
+    }
+    for cid, comp in competitions.items():
+        comp["xi_alpha"] = alpha_map.get(cid, 0.25)
+        src = odi_squads if cid == "odi" else t20_squads
+        comp["squads"] = {t: src.get(cid, {}).get(t, []) for t in comp["teams"]}
 
     payload = {
         "generated_at": today_dt.strftime("%Y-%m-%d %H:%M UTC"),
