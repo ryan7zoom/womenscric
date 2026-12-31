@@ -1,0 +1,574 @@
+{
+  "t20i": {
+    "test_n": 405,
+    "best_name": "elo_only_best",
+    "best_elo_cfg": {
+      "k": 18.0,
+      "idle_hl": null,
+      "mov": true
+    },
+    "log_loss": 0.5479,
+    "elo24_log_loss": 0.5504,
+    "brier": 0.1839,
+    "acc": 73.8,
+    "auc": 0.7781,
+    "ece": 0.0489,
+    "p_vs_coin": 0.0,
+    "p_vs_elo24": 0.0475,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 30,
+        "pred_mean": 52.9,
+        "actual_win": 63.3
+      },
+      {
+        "bucket": "55-65%",
+        "n": 83,
+        "pred_mean": 60.5,
+        "actual_win": 63.9
+      },
+      {
+        "bucket": "65-75%",
+        "n": 136,
+        "pred_mean": 70.1,
+        "actual_win": 65.4
+      },
+      {
+        "bucket": "75-100%",
+        "n": 156,
+        "pred_mean": 83.7,
+        "actual_win": 88.5
+      }
+    ],
+    "seasons": {
+      "2019": {
+        "n": 10,
+        "acc": 70.0,
+        "ll": 0.5061
+      },
+      "2020": {
+        "n": 36,
+        "acc": 72.2,
+        "ll": 0.5226
+      },
+      "2021": {
+        "n": 24,
+        "acc": 70.8,
+        "ll": 0.6338
+      },
+      "2022": {
+        "n": 65,
+        "acc": 80.0,
+        "ll": 0.4936
+      },
+      "2023": {
+        "n": 72,
+        "acc": 65.3,
+        "ll": 0.6511
+      },
+      "2024": {
+        "n": 83,
+        "acc": 79.5,
+        "ll": 0.5303
+      },
+      "2025": {
+        "n": 32,
+        "acc": 75.0,
+        "ll": 0.4945
+      },
+      "2026": {
+        "n": 83,
+        "acc": 72.3,
+        "ll": 0.53
+      }
+    },
+    "sim_roi": {
+      "bets": 359,
+      "win_rate": 74.4,
+      "units": 150.97,
+      "roi_pct": 42.1
+    }
+  },
+  "odi": {
+    "test_n": 317,
+    "best_name": "elo_only_best",
+    "best_elo_cfg": {
+      "k": 32.0,
+      "idle_hl": null,
+      "mov": true
+    },
+    "log_loss": 0.5218,
+    "elo24_log_loss": 0.5295,
+    "brier": 0.1759,
+    "acc": 72.9,
+    "auc": 0.7938,
+    "ece": 0.0382,
+    "p_vs_coin": 0.0,
+    "p_vs_elo24": 0.1095,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 36,
+        "pred_mean": 52.5,
+        "actual_win": 50.0
+      },
+      {
+        "bucket": "55-65%",
+        "n": 65,
+        "pred_mean": 59.9,
+        "actual_win": 61.5
+      },
+      {
+        "bucket": "65-75%",
+        "n": 47,
+        "pred_mean": 70.1,
+        "actual_win": 57.4
+      },
+      {
+        "bucket": "75-100%",
+        "n": 169,
+        "pred_mean": 85.1,
+        "actual_win": 86.4
+      }
+    ],
+    "seasons": {
+      "2019": {
+        "n": 13,
+        "acc": 92.3,
+        "ll": 0.3183
+      },
+      "2020": {
+        "n": 6,
+        "acc": 83.3,
+        "ll": 0.372
+      },
+      "2021": {
+        "n": 39,
+        "acc": 74.4,
+        "ll": 0.5824
+      },
+      "2022": {
+        "n": 66,
+        "acc": 69.7,
+        "ll": 0.5079
+      },
+      "2023": {
+        "n": 37,
+        "acc": 67.6,
+        "ll": 0.6329
+      },
+      "2024": {
+        "n": 49,
+        "acc": 73.5,
+        "ll": 0.5396
+      },
+      "2025": {
+        "n": 67,
+        "acc": 71.6,
+        "ll": 0.5212
+      },
+      "2026": {
+        "n": 40,
+        "acc": 75.0,
+        "ll": 0.4508
+      }
+    },
+    "sim_roi": {
+      "bets": 266,
+      "win_rate": 76.7,
+      "units": 123.64,
+      "roi_pct": 46.5
+    }
+  },
+  "w_super_smash": {
+    "test_n": 114,
+    "best_name": "elo_only_best",
+    "best_elo_cfg": {
+      "k": 32.0,
+      "idle_hl": 730.0,
+      "mov": true
+    },
+    "log_loss": 0.6291,
+    "elo24_log_loss": 0.6349,
+    "brier": 0.2194,
+    "acc": 62.3,
+    "auc": 0.6458,
+    "ece": 0.0466,
+    "p_vs_coin": 0.022,
+    "p_vs_elo24": 0.346,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 22,
+        "pred_mean": 52.7,
+        "actual_win": 45.5
+      },
+      {
+        "bucket": "55-65%",
+        "n": 40,
+        "pred_mean": 60.0,
+        "actual_win": 55.0
+      },
+      {
+        "bucket": "65-75%",
+        "n": 39,
+        "pred_mean": 69.9,
+        "actual_win": 71.8
+      },
+      {
+        "bucket": "75-100%",
+        "n": 13,
+        "pred_mean": 80.7,
+        "actual_win": 84.6
+      }
+    ],
+    "seasons": {
+      "2022": {
+        "n": 8,
+        "acc": 75.0,
+        "ll": 0.5125
+      },
+      "2023": {
+        "n": 28,
+        "acc": 75.0,
+        "ll": 0.5595
+      },
+      "2024": {
+        "n": 23,
+        "acc": 52.2,
+        "ll": 0.7048
+      },
+      "2025": {
+        "n": 31,
+        "acc": 67.7,
+        "ll": 0.6122
+      },
+      "2026": {
+        "n": 24,
+        "acc": 45.8,
+        "ll": 0.6983
+      }
+    },
+    "sim_roi": {
+      "bets": 82,
+      "win_rate": 68.3,
+      "units": 24.96,
+      "roi_pct": 30.4
+    }
+  },
+  "wbbl": {
+    "test_n": 326,
+    "best_name": "elo_plus_pl_50_50",
+    "best_elo_cfg": {
+      "k": 24.0,
+      "idle_hl": 240.0,
+      "mov": false
+    },
+    "log_loss": 0.6835,
+    "elo24_log_loss": 0.7067,
+    "brier": 0.2452,
+    "acc": 55.2,
+    "auc": 0.5825,
+    "ece": 0.0152,
+    "p_vs_coin": 0.0285,
+    "p_vs_elo24": 0.02,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 237,
+        "pred_mean": 52.4,
+        "actual_win": 53.2
+      },
+      {
+        "bucket": "55-65%",
+        "n": 89,
+        "pred_mean": 57.2,
+        "actual_win": 60.7
+      }
+    ],
+    "seasons": {
+      "2020": {
+        "n": 41,
+        "acc": 41.5,
+        "ll": 0.6948
+      },
+      "2021": {
+        "n": 53,
+        "acc": 54.7,
+        "ll": 0.6889
+      },
+      "2022": {
+        "n": 53,
+        "acc": 58.5,
+        "ll": 0.6718
+      },
+      "2023": {
+        "n": 58,
+        "acc": 63.8,
+        "ll": 0.6699
+      },
+      "2024": {
+        "n": 40,
+        "acc": 47.5,
+        "ll": 0.7085
+      },
+      "2025": {
+        "n": 39,
+        "acc": 48.7,
+        "ll": 0.6898
+      },
+      "2026": {
+        "n": 42,
+        "acc": 66.7,
+        "ll": 0.6698
+      }
+    },
+    "sim_roi": {
+      "bets": 30,
+      "win_rate": 63.3,
+      "units": 6.29,
+      "roi_pct": 21.0
+    }
+  },
+  "w_hundred": {
+    "test_n": 110,
+    "best_name": "nrr_shrunk",
+    "best_elo_cfg": {
+      "k": 32.0,
+      "idle_hl": 240.0,
+      "mov": true
+    },
+    "log_loss": 0.6658,
+    "elo24_log_loss": 0.6878,
+    "brier": 0.2365,
+    "acc": 60.0,
+    "auc": 0.6205,
+    "ece": 0.0502,
+    "p_vs_coin": 0.008,
+    "p_vs_elo24": 0.0995,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 63,
+        "pred_mean": 52.3,
+        "actual_win": 54.0
+      },
+      {
+        "bucket": "55-65%",
+        "n": 45,
+        "pred_mean": 58.2,
+        "actual_win": 66.7
+      },
+      {
+        "bucket": "65-75%",
+        "n": 2,
+        "pred_mean": 65.7,
+        "actual_win": 100.0
+      }
+    ],
+    "seasons": {
+      "2023": {
+        "n": 14,
+        "acc": 57.1,
+        "ll": 0.6711
+      },
+      "2024": {
+        "n": 30,
+        "acc": 43.3,
+        "ll": 0.7126
+      },
+      "2025": {
+        "n": 34,
+        "acc": 73.5,
+        "ll": 0.6504
+      },
+      "2026": {
+        "n": 32,
+        "acc": 62.5,
+        "ll": 0.6358
+      }
+    },
+    "sim_roi": {
+      "bets": 29,
+      "win_rate": 69.0,
+      "units": 9.2,
+      "roi_pct": 31.7
+    }
+  },
+  "w_t20_blast": {
+    "test_n": 63,
+    "best_name": "elo_plus_pl_70_30",
+    "best_elo_cfg": {
+      "k": 32.0,
+      "idle_hl": 240.0,
+      "mov": true
+    },
+    "log_loss": 0.6659,
+    "elo24_log_loss": 0.6793,
+    "brier": 0.2363,
+    "acc": 60.3,
+    "auc": 0.6592,
+    "ece": 0.0427,
+    "p_vs_coin": 0.0915,
+    "p_vs_elo24": 0.1915,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 26,
+        "pred_mean": 52.3,
+        "actual_win": 50.0
+      },
+      {
+        "bucket": "55-65%",
+        "n": 32,
+        "pred_mean": 58.6,
+        "actual_win": 71.9
+      },
+      {
+        "bucket": "65-75%",
+        "n": 5,
+        "pred_mean": 67.5,
+        "actual_win": 40.0
+      }
+    ],
+    "seasons": {
+      "2025": {
+        "n": 9,
+        "acc": 66.7,
+        "ll": 0.6054
+      },
+      "2026": {
+        "n": 54,
+        "acc": 59.3,
+        "ll": 0.676
+      }
+    },
+    "sim_roi": {
+      "bets": 25,
+      "win_rate": 72.0,
+      "units": 9.38,
+      "roi_pct": 37.5
+    }
+  },
+  "wpl": {
+    "test_n": 48,
+    "best_name": "pl_plus_nrr_50_50",
+    "best_elo_cfg": {
+      "k": 12.0,
+      "idle_hl": 240.0,
+      "mov": false
+    },
+    "log_loss": 0.6922,
+    "elo24_log_loss": 0.7235,
+    "brier": 0.2495,
+    "acc": 50.0,
+    "auc": 0.5339,
+    "ece": 0.0288,
+    "p_vs_coin": 0.4425,
+    "p_vs_elo24": 0.123,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 41,
+        "pred_mean": 52.3,
+        "actual_win": 48.8
+      },
+      {
+        "bucket": "55-65%",
+        "n": 7,
+        "pred_mean": 56.1,
+        "actual_win": 57.1
+      }
+    ],
+    "seasons": {
+      "2024": {
+        "n": 4,
+        "acc": 25.0,
+        "ll": 0.7035
+      },
+      "2025": {
+        "n": 22,
+        "acc": 50.0,
+        "ll": 0.6981
+      },
+      "2026": {
+        "n": 22,
+        "acc": 54.5,
+        "ll": 0.6841
+      }
+    },
+    "sim_roi": {
+      "bets": 0,
+      "win_rate": 0.0,
+      "units": 0.0,
+      "roi_pct": 0.0
+    }
+  },
+  "wcpl": {
+    "test_n": 20,
+    "best_name": "elo_only_best",
+    "best_elo_cfg": {
+      "k": 32.0,
+      "idle_hl": null,
+      "mov": true
+    },
+    "log_loss": 0.6295,
+    "elo24_log_loss": 0.6564,
+    "brier": 0.2193,
+    "acc": 70.0,
+    "auc": 0.6264,
+    "ece": 0.0996,
+    "p_vs_coin": 0.108,
+    "p_vs_elo24": 0.15,
+    "buckets": [
+      {
+        "bucket": "50-55%",
+        "n": 7,
+        "pred_mean": 52.3,
+        "actual_win": 71.4
+      },
+      {
+        "bucket": "55-65%",
+        "n": 8,
+        "pred_mean": 60.9,
+        "actual_win": 62.5
+      },
+      {
+        "bucket": "65-75%",
+        "n": 4,
+        "pred_mean": 68.0,
+        "actual_win": 75.0
+      },
+      {
+        "bucket": "75-100%",
+        "n": 1,
+        "pred_mean": 75.5,
+        "actual_win": 100.0
+      }
+    ],
+    "seasons": {
+      "2024": {
+        "n": 5,
+        "acc": 60.0,
+        "ll": 0.7248
+      },
+      "2025": {
+        "n": 7,
+        "acc": 100.0,
+        "ll": 0.4465
+      },
+      "2026": {
+        "n": 8,
+        "acc": 50.0,
+        "ll": 0.73
+      }
+    },
+    "sim_roi": {
+      "bets": 12,
+      "win_rate": 66.7,
+      "units": 3.28,
+      "roi_pct": 27.3
+    }
+  }
+}

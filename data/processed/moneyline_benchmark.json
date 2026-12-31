@@ -1,0 +1,728 @@
+{
+  "t20i": {
+    "comp_id": "t20i",
+    "total_eval_n": 675,
+    "test_n": 405,
+    "test_date_from": "2019-10-04",
+    "test_date_to": "2026-12-15",
+    "best_model": "mov_elo_t10only_raw",
+    "p_vs_coin": 0.0,
+    "p_vs_elo24": 0.1547,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 59.5,
+        "auc": 0.5,
+        "ece": 0.0951
+      },
+      "elo24_raw": {
+        "log_loss": 0.5798,
+        "brier": 0.1976,
+        "acc": 70.9,
+        "auc": 0.7472,
+        "ece": 0.0418
+      },
+      "elo32_raw": {
+        "log_loss": 0.5824,
+        "brier": 0.199,
+        "acc": 70.6,
+        "auc": 0.7407,
+        "ece": 0.0361
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.5841,
+        "brier": 0.2004,
+        "acc": 69.6,
+        "auc": 0.7381,
+        "ece": 0.0204
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.6105,
+        "brier": 0.2114,
+        "acc": 64.9,
+        "auc": 0.7004,
+        "ece": 0.037
+      },
+      "mov_elo_t10only_raw": {
+        "log_loss": 0.5716,
+        "brier": 0.1939,
+        "acc": 70.6,
+        "auc": 0.7595,
+        "ece": 0.039
+      },
+      "elo24_cal": {
+        "log_loss": 0.5824,
+        "brier": 0.1987,
+        "acc": 70.9,
+        "auc": 0.7462,
+        "ece": 0.0451
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.6113,
+        "brier": 0.2121,
+        "acc": 64.9,
+        "auc": 0.6986,
+        "ece": 0.0508
+      },
+      "nrr_only": {
+        "log_loss": 0.6356,
+        "brier": 0.2235,
+        "acc": 63.0,
+        "auc": 0.6551,
+        "ece": 0.044
+      },
+      "form_only": {
+        "log_loss": 0.633,
+        "brier": 0.2214,
+        "acc": 64.9,
+        "auc": 0.6667,
+        "ece": 0.0252
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.6148,
+        "brier": 0.2136,
+        "acc": 64.9,
+        "auc": 0.6951,
+        "ece": 0.0482
+      },
+      "ens_full": {
+        "log_loss": 0.5936,
+        "brier": 0.2045,
+        "acc": 67.9,
+        "auc": 0.7252,
+        "ece": 0.0331
+      }
+    }
+  },
+  "odi": {
+    "comp_id": "odi",
+    "total_eval_n": 528,
+    "test_n": 317,
+    "test_date_from": "2019-09-05",
+    "test_date_to": "2026-12-21",
+    "best_model": "mov_elo_raw",
+    "p_vs_coin": 0.0,
+    "p_vs_elo24": 0.126,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 63.1,
+        "auc": 0.5,
+        "ece": 0.1309
+      },
+      "elo24_raw": {
+        "log_loss": 0.5295,
+        "brier": 0.1779,
+        "acc": 72.6,
+        "auc": 0.7909,
+        "ece": 0.0381
+      },
+      "elo32_raw": {
+        "log_loss": 0.5262,
+        "brier": 0.1771,
+        "acc": 72.6,
+        "auc": 0.7893,
+        "ece": 0.0451
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.5218,
+        "brier": 0.1759,
+        "acc": 72.9,
+        "auc": 0.7938,
+        "ece": 0.0382
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.5609,
+        "brier": 0.1895,
+        "acc": 69.4,
+        "auc": 0.7715,
+        "ece": 0.0808
+      },
+      "mov_elo_t10only_raw": {
+        "log_loss": 0.5483,
+        "brier": 0.1839,
+        "acc": 73.5,
+        "auc": 0.7862,
+        "ece": 0.0679
+      },
+      "elo24_cal": {
+        "log_loss": 0.5282,
+        "brier": 0.1785,
+        "acc": 72.6,
+        "auc": 0.7879,
+        "ece": 0.0618
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.5473,
+        "brier": 0.1857,
+        "acc": 69.4,
+        "auc": 0.7702,
+        "ece": 0.0505
+      },
+      "nrr_only": {
+        "log_loss": 0.5677,
+        "brier": 0.1936,
+        "acc": 69.4,
+        "auc": 0.7497,
+        "ece": 0.0243
+      },
+      "form_only": {
+        "log_loss": 0.5955,
+        "brier": 0.2032,
+        "acc": 69.4,
+        "auc": 0.726,
+        "ece": 0.028
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.5484,
+        "brier": 0.1863,
+        "acc": 68.8,
+        "auc": 0.769,
+        "ece": 0.0546
+      },
+      "ens_full": {
+        "log_loss": 0.5445,
+        "brier": 0.1834,
+        "acc": 72.9,
+        "auc": 0.7731,
+        "ece": 0.021
+      }
+    }
+  },
+  "w_super_smash": {
+    "comp_id": "w_super_smash",
+    "total_eval_n": 189,
+    "test_n": 114,
+    "test_date_from": "2022-12-23",
+    "test_date_to": "2026-01-31",
+    "best_model": "mov_elo_dec_raw",
+    "p_vs_coin": 0.0353,
+    "p_vs_elo24": 0.3013,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 36.8,
+        "auc": 0.5,
+        "ece": 0.1316
+      },
+      "elo24_raw": {
+        "log_loss": 0.6349,
+        "brier": 0.222,
+        "acc": 63.2,
+        "auc": 0.6534,
+        "ece": 0.0532
+      },
+      "elo32_raw": {
+        "log_loss": 0.6384,
+        "brier": 0.223,
+        "acc": 63.2,
+        "auc": 0.6584,
+        "ece": 0.0719
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.646,
+        "brier": 0.2248,
+        "acc": 64.0,
+        "auc": 0.6594,
+        "ece": 0.0753
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.6283,
+        "brier": 0.219,
+        "acc": 61.4,
+        "auc": 0.6518,
+        "ece": 0.0408
+      },
+      "elo24_cal": {
+        "log_loss": 0.659,
+        "brier": 0.2266,
+        "acc": 63.2,
+        "auc": 0.667,
+        "ece": 0.0987
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.6427,
+        "brier": 0.2216,
+        "acc": 61.4,
+        "auc": 0.6564,
+        "ece": 0.0928
+      },
+      "nrr_only": {
+        "log_loss": 0.6404,
+        "brier": 0.2221,
+        "acc": 65.8,
+        "auc": 0.6415,
+        "ece": 0.046
+      },
+      "form_only": {
+        "log_loss": 0.6438,
+        "brier": 0.2253,
+        "acc": 61.4,
+        "auc": 0.6144,
+        "ece": 0.0734
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.6375,
+        "brier": 0.2198,
+        "acc": 64.9,
+        "auc": 0.6481,
+        "ece": 0.0644
+      },
+      "ens_full": {
+        "log_loss": 0.6486,
+        "brier": 0.2249,
+        "acc": 64.0,
+        "auc": 0.6429,
+        "ece": 0.0737
+      }
+    }
+  },
+  "wbbl": {
+    "comp_id": "wbbl",
+    "total_eval_n": 543,
+    "test_n": 326,
+    "test_date_from": "2020-11-03",
+    "test_date_to": "2026-12-05",
+    "best_model": "form_only",
+    "p_vs_coin": 0.1967,
+    "p_vs_elo24": 0.0233,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 52.5,
+        "auc": 0.5,
+        "ece": 0.0245
+      },
+      "elo24_raw": {
+        "log_loss": 0.7067,
+        "brier": 0.256,
+        "acc": 54.0,
+        "auc": 0.5435,
+        "ece": 0.0718
+      },
+      "elo32_raw": {
+        "log_loss": 0.7123,
+        "brier": 0.2582,
+        "acc": 52.8,
+        "auc": 0.5428,
+        "ece": 0.089
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.7192,
+        "brier": 0.2611,
+        "acc": 54.0,
+        "auc": 0.5389,
+        "ece": 0.0859
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.7014,
+        "brier": 0.2536,
+        "acc": 54.3,
+        "auc": 0.5452,
+        "ece": 0.0531
+      },
+      "elo24_cal": {
+        "log_loss": 0.7005,
+        "brier": 0.2533,
+        "acc": 54.0,
+        "auc": 0.5418,
+        "ece": 0.0507
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.696,
+        "brier": 0.2512,
+        "acc": 54.3,
+        "auc": 0.5445,
+        "ece": 0.0429
+      },
+      "nrr_only": {
+        "log_loss": 0.6912,
+        "brier": 0.2488,
+        "acc": 54.3,
+        "auc": 0.5609,
+        "ece": 0.0294
+      },
+      "form_only": {
+        "log_loss": 0.6871,
+        "brier": 0.2469,
+        "acc": 56.4,
+        "auc": 0.5653,
+        "ece": 0.0173
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.693,
+        "brier": 0.2497,
+        "acc": 51.8,
+        "auc": 0.5513,
+        "ece": 0.0538
+      },
+      "ens_full": {
+        "log_loss": 0.6978,
+        "brier": 0.2521,
+        "acc": 51.2,
+        "auc": 0.5377,
+        "ece": 0.0644
+      }
+    }
+  },
+  "wpl": {
+    "comp_id": "wpl",
+    "total_eval_n": 88,
+    "test_n": 48,
+    "test_date_from": "2024-03-12",
+    "test_date_to": "2026-02-05",
+    "best_model": "nrr_only",
+    "p_vs_coin": 0.6547,
+    "p_vs_elo24": 0.1287,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 47.9,
+        "auc": 0.5,
+        "ece": 0.0208
+      },
+      "elo24_raw": {
+        "log_loss": 0.7236,
+        "brier": 0.2644,
+        "acc": 47.9,
+        "auc": 0.4643,
+        "ece": 0.1133
+      },
+      "elo32_raw": {
+        "log_loss": 0.7346,
+        "brier": 0.2693,
+        "acc": 45.8,
+        "auc": 0.4713,
+        "ece": 0.1456
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.7449,
+        "brier": 0.2736,
+        "acc": 45.8,
+        "auc": 0.4887,
+        "ece": 0.1714
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.7293,
+        "brier": 0.267,
+        "acc": 45.8,
+        "auc": 0.4817,
+        "ece": 0.1409
+      },
+      "elo24_cal": {
+        "log_loss": 0.7202,
+        "brier": 0.263,
+        "acc": 47.9,
+        "auc": 0.4765,
+        "ece": 0.1084
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.7171,
+        "brier": 0.2615,
+        "acc": 45.8,
+        "auc": 0.4939,
+        "ece": 0.133
+      },
+      "nrr_only": {
+        "log_loss": 0.703,
+        "brier": 0.2549,
+        "acc": 45.8,
+        "auc": 0.5096,
+        "ece": 0.1174
+      },
+      "form_only": {
+        "log_loss": 0.7217,
+        "brier": 0.2636,
+        "acc": 52.1,
+        "auc": 0.4678,
+        "ece": 0.0706
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.7194,
+        "brier": 0.2621,
+        "acc": 45.8,
+        "auc": 0.5096,
+        "ece": 0.1393
+      },
+      "ens_full": {
+        "log_loss": 0.7321,
+        "brier": 0.2684,
+        "acc": 41.7,
+        "auc": 0.4417,
+        "ece": 0.177
+      }
+    }
+  },
+  "w_hundred": {
+    "comp_id": "w_hundred",
+    "total_eval_n": 183,
+    "test_n": 110,
+    "test_date_from": "2023-08-14",
+    "test_date_to": "2026-08-16",
+    "best_model": "nrr_only",
+    "p_vs_coin": 0.128,
+    "p_vs_elo24": 0.1527,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 41.8,
+        "auc": 0.5,
+        "ece": 0.0818
+      },
+      "elo24_raw": {
+        "log_loss": 0.6884,
+        "brier": 0.2473,
+        "acc": 57.3,
+        "auc": 0.5503,
+        "ece": 0.0217
+      },
+      "elo32_raw": {
+        "log_loss": 0.692,
+        "brier": 0.2486,
+        "acc": 57.3,
+        "auc": 0.5526,
+        "ece": 0.0368
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.6924,
+        "brier": 0.2486,
+        "acc": 55.5,
+        "auc": 0.5608,
+        "ece": 0.067
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.6798,
+        "brier": 0.2431,
+        "acc": 54.5,
+        "auc": 0.5751,
+        "ece": 0.0472
+      },
+      "elo24_cal": {
+        "log_loss": 0.6926,
+        "brier": 0.2491,
+        "acc": 57.3,
+        "auc": 0.5482,
+        "ece": 0.0277
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.6846,
+        "brier": 0.2453,
+        "acc": 54.5,
+        "auc": 0.5713,
+        "ece": 0.0391
+      },
+      "nrr_only": {
+        "log_loss": 0.6696,
+        "brier": 0.2381,
+        "acc": 59.1,
+        "auc": 0.6073,
+        "ece": 0.0452
+      },
+      "form_only": {
+        "log_loss": 0.6848,
+        "brier": 0.2458,
+        "acc": 53.6,
+        "auc": 0.5707,
+        "ece": 0.0281
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.6733,
+        "brier": 0.2401,
+        "acc": 62.7,
+        "auc": 0.5978,
+        "ece": 0.1214
+      },
+      "ens_full": {
+        "log_loss": 0.6933,
+        "brier": 0.2497,
+        "acc": 57.3,
+        "auc": 0.5506,
+        "ece": 0.0495
+      }
+    }
+  },
+  "w_t20_blast": {
+    "comp_id": "w_t20_blast",
+    "total_eval_n": 105,
+    "test_n": 63,
+    "test_date_from": "2025-07-13",
+    "test_date_to": "2026-07-17",
+    "best_model": "nrr_only",
+    "p_vs_coin": 0.2553,
+    "p_vs_elo24": 0.2533,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 54.0,
+        "auc": 0.5,
+        "ece": 0.0397
+      },
+      "elo24_raw": {
+        "log_loss": 0.6793,
+        "brier": 0.2424,
+        "acc": 57.1,
+        "auc": 0.6227,
+        "ece": 0.056
+      },
+      "elo32_raw": {
+        "log_loss": 0.6845,
+        "brier": 0.244,
+        "acc": 57.1,
+        "auc": 0.6187,
+        "ece": 0.0682
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.69,
+        "brier": 0.2459,
+        "acc": 54.0,
+        "auc": 0.6227,
+        "ece": 0.0943
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.6791,
+        "brier": 0.2418,
+        "acc": 58.7,
+        "auc": 0.6268,
+        "ece": 0.0486
+      },
+      "elo24_cal": {
+        "log_loss": 0.6881,
+        "brier": 0.2445,
+        "acc": 57.1,
+        "auc": 0.6258,
+        "ece": 0.0881
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.693,
+        "brier": 0.2455,
+        "acc": 58.7,
+        "auc": 0.6349,
+        "ece": 0.0931
+      },
+      "nrr_only": {
+        "log_loss": 0.6651,
+        "brier": 0.2336,
+        "acc": 65.1,
+        "auc": 0.6633,
+        "ece": 0.18
+      },
+      "form_only": {
+        "log_loss": 0.6661,
+        "brier": 0.234,
+        "acc": 60.3,
+        "auc": 0.6643,
+        "ece": 0.0834
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.6846,
+        "brier": 0.2424,
+        "acc": 63.5,
+        "auc": 0.646,
+        "ece": 0.1645
+      },
+      "ens_full": {
+        "log_loss": 0.7107,
+        "brier": 0.2523,
+        "acc": 54.0,
+        "auc": 0.6247,
+        "ece": 0.1452
+      }
+    }
+  },
+  "wcpl": {
+    "comp_id": "wcpl",
+    "total_eval_n": 32,
+    "test_n": 20,
+    "test_date_from": "2024-08-23",
+    "test_date_to": "2026-09-17",
+    "best_model": "mov_elo_raw",
+    "p_vs_coin": 0.1227,
+    "p_vs_elo24": 0.1413,
+    "metrics": {
+      "coin_flip": {
+        "log_loss": 0.6931,
+        "brier": 0.25,
+        "acc": 65.0,
+        "auc": 0.5,
+        "ece": 0.15
+      },
+      "elo24_raw": {
+        "log_loss": 0.6564,
+        "brier": 0.2324,
+        "acc": 45.0,
+        "auc": 0.5934,
+        "ece": 0.3402
+      },
+      "elo32_raw": {
+        "log_loss": 0.6509,
+        "brier": 0.2301,
+        "acc": 45.0,
+        "auc": 0.5934,
+        "ece": 0.2758
+      },
+      "mov_elo_raw": {
+        "log_loss": 0.6295,
+        "brier": 0.2193,
+        "acc": 70.0,
+        "auc": 0.6264,
+        "ece": 0.0996
+      },
+      "mov_elo_dec_raw": {
+        "log_loss": 0.6373,
+        "brier": 0.2228,
+        "acc": 65.0,
+        "auc": 0.6154,
+        "ece": 0.0658
+      },
+      "elo24_cal": {
+        "log_loss": 0.6564,
+        "brier": 0.2324,
+        "acc": 45.0,
+        "auc": 0.5934,
+        "ece": 0.3402
+      },
+      "mov_elo_dec_cal": {
+        "log_loss": 0.6373,
+        "brier": 0.2228,
+        "acc": 65.0,
+        "auc": 0.6154,
+        "ece": 0.0658
+      },
+      "nrr_only": {
+        "log_loss": 0.6593,
+        "brier": 0.2208,
+        "acc": 65.0,
+        "auc": 0.5824,
+        "ece": 0.1804
+      },
+      "form_only": {
+        "log_loss": 1.1616,
+        "brier": 0.3188,
+        "acc": 60.0,
+        "auc": 0.6044,
+        "ece": 0.3129
+      },
+      "ens_elo_nrr": {
+        "log_loss": 0.9914,
+        "brier": 0.2537,
+        "acc": 65.0,
+        "auc": 0.6154,
+        "ece": 0.3267
+      },
+      "ens_full": {
+        "log_loss": 0.9914,
+        "brier": 0.2537,
+        "acc": 65.0,
+        "auc": 0.6154,
+        "ece": 0.3267
+      }
+    }
+  }
+}

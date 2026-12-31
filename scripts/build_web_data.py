@@ -32,6 +32,7 @@ from experiments.rigorous_benchmark import RichMatch1st, _load_all_feeds, _parse
 from experiments.serious_untested_checks import _two_step_train_wreck  # noqa: E402
 from wcm.config import load_config  # noqa: E402
 from wcm.features.team_scope import TeamScopeConfig  # noqa: E402
+from wcm.modeling.moneyline import build_all_moneylines  # noqa: E402
 
 OUT_PATH = ROOT_DIR / "docs" / "data.json"
 
@@ -548,6 +549,17 @@ def main() -> None:
         comp["xi_alpha"] = alpha_map.get(cid, 0.25)
         src = odi_squads if cid == "odi" else t20_squads
         comp["squads"] = {t: src.get(cid, {}).get(t, []) for t in comp["teams"]}
+
+    # Build strictly causal, toss-free Moneyline predictions across all 8 competitions
+    comp_teams = {cid: comp["teams"] for cid, comp in competitions.items()}
+    ml_payloads, player_net_imp = build_all_moneylines(raw_dir, comp_teams, today_dt)
+    for cid, comp in competitions.items():
+        if cid in ml_payloads:
+            comp["moneyline"] = ml_payloads[cid]
+        if cid != "odi":
+            for t, plist in comp["squads"].items():
+                for p in plist:
+                    p["net_imp"] = round(float(player_net_imp.get(p["name"], 0.0)), 2)
 
     payload = {
         "generated_at": today_dt.strftime("%Y-%m-%d %H:%M UTC"),
