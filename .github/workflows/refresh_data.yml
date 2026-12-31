@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install minimal dependencies
-        run: pip install requests numpy PyYAML pandas pyarrow
+        run: pip install requests numpy scipy PyYAML pandas pyarrow
 
       - name: Download updated Cricsheet women's ZIPs & verify integrity
         run: |
