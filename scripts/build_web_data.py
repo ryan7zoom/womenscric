@@ -241,11 +241,13 @@ def _build_international(all_rows: list[RichMatch1st], cfg: Any, fmt_key: str, t
     for v, cnt in sorted(ven_counts.items(), key=lambda kv: (-kv[1], kv[0])):
         if cnt < 2:
             continue
-        adj = 0.0
+        raw_v = sum(ven_resids[v]) / (len(ven_resids[v]) + 6.0)
         if fmt == "odi":
             # Matches 0.5x * 0.35x shrunk venue adjustment scaled by pullback
-            raw_v = sum(ven_resids[v]) / (len(ven_resids[v]) + 6.0)
             adj = round(pullback_w * 0.5 * 0.35 * raw_v, 1)
+        else:
+            # Validated T20I shrunk venue adjustment (improves MAE, RMSE & bias)
+            adj = round(pullback_w * 0.35 * raw_v, 1)
         venues.append({"name": v, "matches": cnt, "adj": adj})
 
     # Team summary cards

@@ -28,6 +28,10 @@ def test_infer_home_team() -> None:
     assert infer_home_team("North Sydney Oval") == "Australia"
     assert infer_home_team("Wankhede Stadium, Mumbai") == "India"
     assert infer_home_team("Basin Reserve, Wellington") == "New Zealand"
+    assert infer_home_team("Grace Road, Leicester") == "England"
+    assert infer_home_team("National Bank Cricket Arena, Karachi") == "Pakistan"
+    assert infer_home_team("Bert Sutcliffe Oval, Lincoln") == "New Zealand"
+    assert infer_home_team("Coolidge Cricket Ground, Antigua") == "West Indies"
     assert infer_home_team("Mystery Neutral Ground") is None
 
 
@@ -74,7 +78,12 @@ def test_build_all_moneylines_symmetry_and_metrics() -> None:
     # Confirm Super Smash, T20I, and ODI beat coin flip significantly
     assert payloads["w_super_smash"]["metrics"]["p_vs_coin"] < 0.05
     assert payloads["t20i"]["metrics"]["p_vs_coin"] < 0.01
-    assert payloads["odi"]["metrics"]["auc"] > 0.80
+    assert payloads["t20i"]["home_bonus_elo"] == 15.0
+    assert payloads["t20i"]["cross_fmt_weight"] == 0.15
+    assert payloads["t20i"]["metrics"]["auc"] > 0.78
+    assert len(payloads["t20i"]["venue_home"]) > 40
+    assert payloads["odi"]["metrics"]["auc"] > 0.805
     assert payloads["odi"]["home_bonus_elo"] == 35.0
-    assert len(payloads["odi"]["venue_home"]) > 30
+    assert payloads["odi"]["cross_fmt_weight"] == 0.15
+    assert len(payloads["odi"]["venue_home"]) > 80
     assert payloads["wbbl"]["metrics"]["log_loss"] < payloads["wbbl"]["metrics"]["elo24_log_loss"]

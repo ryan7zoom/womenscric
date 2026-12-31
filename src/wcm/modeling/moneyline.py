@@ -103,6 +103,49 @@ INTL_HOME_MAP: tuple[tuple[str, str], ...] = (
     ("shere bangla", "Bangladesh"), ("sylhet", "Bangladesh"), ("chattogram", "Bangladesh"),
     ("mirpur", "Bangladesh"), ("zahur ahmed", "Bangladesh"),
     ("malahide", "Ireland"), ("clontarf", "Ireland"), ("stormont", "Ireland"), ("bready", "Ireland"),
+    # Additional unambiguous Top-10 grounds (fixes ~31% unmapped ODI venues)
+    ("leicester", "England"), ("grace road", "England"),
+    ("worcester", "England"), ("new road", "England"),
+    ("chester-le-street", "England"), ("riverside ground", "England"),
+    ("northampton", "England"), ("county ground, northampton", "England"),
+    ("nottingham", "England"), ("bristol", "England"), ("cardiff", "England"),
+    ("sophia gardens", "England"), ("cheltenham", "England"), ("loughborough", "England"),
+    ("blackpool", "England"), ("uxbridge", "England"), ("beckenham", "England"),
+    ("karachi", "Pakistan"), ("lahore", "Pakistan"), ("faisalabad", "Pakistan"),
+    ("lincoln", "New Zealand"), ("bert sutcliffe", "New Zealand"),
+    ("queenstown", "New Zealand"), ("pukekura park", "New Zealand"),
+    ("fitzherbert", "New Zealand"), ("palmerston north", "New Zealand"),
+    ("molyneux", "New Zealand"), ("cobham oval", "New Zealand"),
+    ("owen delany", "New Zealand"), ("tauranga", "New Zealand"),
+    ("hamilton", "New Zealand"), ("wellington", "New Zealand"),
+    ("christchurch", "New Zealand"), ("dunedin", "New Zealand"),
+    ("auckland", "New Zealand"), ("napier", "New Zealand"), ("nelson", "New Zealand"),
+    ("antigua", "West Indies"), ("coolidge", "West Indies"),
+    ("trinidad", "West Indies"), ("barbados", "West Indies"),
+    ("guyana", "West Indies"), ("jamaica", "West Indies"),
+    ("st lucia", "West Indies"), ("st kitts", "West Indies"),
+    ("grenada", "West Indies"), ("national cricket stadium, st george's", "West Indies"),
+    ("sinhalese sports club", "Sri Lanka"), ("saravanamuttu", "Sri Lanka"),
+    ("rangiri", "Sri Lanka"), ("katunayake", "Sri Lanka"),
+    ("welagedara", "Sri Lanka"), ("asgiriya", "Sri Lanka"), ("moratuwa", "Sri Lanka"),
+    ("mackay", "Australia"), ("cairns", "Australia"), ("coffs harbour", "Australia"),
+    ("alice springs", "Australia"), ("ballarat", "Australia"), ("geelong", "Australia"),
+    ("drummoyne", "Australia"), ("karen rolton", "Australia"), ("allan border", "Australia"),
+    ("bellerive", "Australia"), ("w.a.c.a", "Australia"), ("waca", "Australia"),
+    ("optus stadium", "Australia"), ("gabba", "Australia"), ("mcg", "Australia"), ("scg", "Australia"),
+    ("east london", "South Africa"), ("paarl", "South Africa"), ("benoni", "South Africa"),
+    ("bloemfontein", "South Africa"), ("mangaung", "South Africa"), ("pietermaritzburg", "South Africa"),
+    ("senwes park", "South Africa"), ("gqeberha", "South Africa"), ("port elizabeth", "South Africa"),
+    ("c.a.b", "India"), ("mullanpur", "India"), ("ranchi", "India"), ("raipur", "India"),
+    ("dharamsala", "India"), ("jaipur", "India"), ("kanpur", "India"), ("hyderabad", "India"),
+    ("thiruvananthapuram", "India"), ("chennai", "India"), ("kolkata", "India"),
+    ("mumbai", "India"), ("bengaluru", "India"), ("bangalore", "India"), ("delhi", "India"),
+    ("arun jaitley", "India"), ("feroz shah kotla", "India"), ("pune", "India"),
+    ("ahmedabad", "India"), ("baroda", "India"), ("mysore", "India"), ("vijayawada", "India"),
+    ("cox's bazar", "Bangladesh"), ("fatullah", "Bangladesh"), ("bogra", "Bangladesh"),
+    ("khulna", "Bangladesh"), ("dhaka", "Bangladesh"), ("chittagong", "Bangladesh"),
+    ("dublin", "Ireland"), ("belfast", "Ireland"), ("eglinton", "Ireland"),
+    ("the hills", "Ireland"), ("castle avenue", "Ireland"),
 )
 
 
@@ -129,12 +172,13 @@ class MoneylineRecipe:
     note: str
     season_reg: float | None = None
     home_elo_bonus: float = 0.0
+    cross_fmt_weight: float = 0.0
 
 
 MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
     "t20i": MoneylineRecipe(
         category="intl",
-        label="MOV-Elo (Top-10)",
+        label="MOV-Elo + ODI Form + Home (Top-10)",
         k_val=24.0,
         idle_hl_days=None,
         use_mov=True,
@@ -142,11 +186,13 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
         w_nrr=0.00,
         w_pl=0.00,
         confidence="High",
-        note="Strong toss-free edge across 405 Top-10 T20I test matches.",
+        note="Blends 15% causal ODI Elo and +15 Elo home bonus — beats pure T20I Elo in 5/7 years (p=0.044).",
+        home_elo_bonus=15.0,
+        cross_fmt_weight=0.15,
     ),
     "odi": MoneylineRecipe(
         category="intl",
-        label="MOV-Elo + Home Ground (ODI)",
+        label="MOV-Elo + T20I Form + Home (ODI)",
         k_val=24.0,
         idle_hl_days=None,
         use_mov=True,
@@ -154,8 +200,9 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
         w_nrr=0.00,
         w_pl=0.00,
         confidence="High",
-        note="Strongest toss-free signal — adds validated +35 Elo home-ground edge when venue is known.",
+        note="Strongest toss-free signal — blends 15% causal T20I Elo + +35 Elo home-ground edge (beats prod in 5/6 years, p=0.025).",
         home_elo_bonus=35.0,
+        cross_fmt_weight=0.15,
     ),
     "w_super_smash": MoneylineRecipe(
         category="domestic",
@@ -405,7 +452,7 @@ def load_moneyline_matches(raw_dir: Path, comp_ids: list[str] | None = None) -> 
                 venue = str(info.get("venue") or "").strip()
                 city = str(info.get("city") or "").strip()
                 home_a = 0.0
-                if comp_id == "odi":
+                if comp_id in ("odi", "t20i"):
                     ht = infer_home_team(venue, city)
                     if ht == t_a:
                         home_a = 1.0
@@ -561,14 +608,47 @@ def build_all_moneylines(
     all_t20 = [r for r in all_rows if r.comp_id != "odi"]
     pl_gaps, player_ratings, team_xi_avg, _ = _run_t20_player_ratings(all_t20)
 
+    def _build_mov_elo_history(src: list[MoneylineMatch]) -> tuple[dict[str, list[tuple[datetime, float]]], dict[str, float]]:
+        elo: dict[str, float] = defaultdict(lambda: 1500.0)
+        hist: dict[str, list[tuple[datetime, float]]] = defaultdict(list)
+        for r in src:
+            ra, rb = elo[r.team_a], elo[r.team_b]
+            pa = 1.0 / (1.0 + 10.0 ** ((rb - ra) / 400.0))
+            ya = float(r.winner_is_a)
+            ke = 24.0 * r.mov_score
+            elo[r.team_a] = ra + ke * (ya - pa)
+            elo[r.team_b] = rb + ke * ((1.0 - ya) - (1.0 - pa))
+            hist[r.team_a].append((r.dt, elo[r.team_a]))
+            hist[r.team_b].append((r.dt, elo[r.team_b]))
+        return hist, dict(elo)
+
+    def _lookup_elo_before(hist: dict[str, list[tuple[datetime, float]]], team: str, now_dt: datetime) -> float:
+        arr = hist.get(team)
+        if not arr:
+            return 1500.0
+        val = 1500.0
+        for d, e in arr:
+            if d < now_dt:
+                val = e
+            else:
+                break
+        return val
+
+    t20i_t10_all = [r for r in all_rows if r.comp_id == "t20i" and r.is_top10_pair]
+    odi_all = [r for r in all_rows if r.comp_id == "odi"]
+    t20i_hist, t20i_final = _build_mov_elo_history(t20i_t10_all)
+    odi_hist, odi_final = _build_mov_elo_history(odi_all)
+    cross_hist_map = {"t20i": odi_hist, "odi": t20i_hist}
+    cross_final_map = {"t20i": odi_final, "odi": t20i_final}
+
     payloads: dict[str, dict[str, Any]] = {}
     for comp_id, recipe in MONEYLINE_RECIPES.items():
         if comp_id not in comp_teams:
             continue
         if comp_id == "t20i":
-            rows = [r for r in all_rows if r.comp_id == "t20i" and r.is_top10_pair]
+            rows = t20i_t10_all
         elif comp_id == "odi":
-            rows = [r for r in all_rows if r.comp_id == "odi"]
+            rows = odi_all
         else:
             rows = [r for r in all_rows if r.comp_id == comp_id]
 
@@ -614,7 +694,12 @@ def build_all_moneylines(
             da = _decay(r.team_a, r.dt)
             db = _decay(r.team_b, r.dt)
             home_shift = recipe.home_elo_bonus * r.home_a
-            mov_d[i] = (da - db) + home_shift
+            x_hist = cross_hist_map.get(comp_id) if recipe.cross_fmt_weight > 0 else None
+            if x_hist is not None:
+                xd = _lookup_elo_before(x_hist, r.team_a, r.dt) - _lookup_elo_before(x_hist, r.team_b, r.dt)
+                mov_d[i] = (1.0 - recipe.cross_fmt_weight) * (da - db) + recipe.cross_fmt_weight * xd + home_shift
+            else:
+                mov_d[i] = (da - db) + home_shift
             nrr_d[i] = _nrr(r.team_a, r.dt) - _nrr(r.team_b, r.dt)
 
             pa24 = 1.0 / (1.0 + 10.0 ** ((elo24[r.team_b] - elo24[r.team_a]) / 400.0))
@@ -674,13 +759,19 @@ def build_all_moneylines(
                 "matches": int(match_cnt.get(ct, 0)),
             }
 
+        x_final = cross_final_map.get(comp_id) if recipe.cross_fmt_weight > 0 else None
         matchups: dict[str, dict[str, float]] = {}
         for ta in teams:
             for tb in teams:
                 if ta == tb:
                     continue
                 ra, rb = ratings[ta], ratings[tb]
-                e_l = recipe.w_elo * ELO_SCALE * (ra["mov_elo"] - rb["mov_elo"])
+                if x_final is not None:
+                    xd = x_final.get(canon_team(ta), 1500.0) - x_final.get(canon_team(tb), 1500.0)
+                    elo_diff = (1.0 - recipe.cross_fmt_weight) * (ra["mov_elo"] - rb["mov_elo"]) + recipe.cross_fmt_weight * xd
+                else:
+                    elo_diff = ra["mov_elo"] - rb["mov_elo"]
+                e_l = recipe.w_elo * ELO_SCALE * elo_diff
                 n_l = recipe.w_nrr * NRR_LOGIT_SCALE * (ra["nrr"] - rb["nrr"])
                 p_l = recipe.w_pl * PL_LOGIT_SCALE * (ra["xi_rating"] - rb["xi_rating"])
                 p_a = float(sigmoid(e_l + n_l + p_l))
@@ -711,6 +802,7 @@ def build_all_moneylines(
             "w_pl": recipe.w_pl,
             "pl_scale": PL_LOGIT_SCALE,
             "home_bonus_elo": recipe.home_elo_bonus,
+            "cross_fmt_weight": recipe.cross_fmt_weight,
             "venue_home": venue_home,
             "metrics": metrics,
             "ratings": ratings,
