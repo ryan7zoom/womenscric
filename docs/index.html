@@ -360,9 +360,17 @@
       gap: 8px;
       align-items: end;
     }
+    .ou-inputs-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
     @media (max-width: 560px) {
       .ml-edge-row { grid-template-columns: 1fr 1fr; }
       .ml-edge-row .ml-edge-out { grid-column: 1 / -1; }
+      .ou-inputs-row { grid-template-columns: 1fr 1fr; }
+      .ou-inputs-row .field:first-child { grid-column: 1 / -1; }
     }
     input[type="number"] {
       width: 100%;
@@ -829,6 +837,55 @@
         </div>
       </details>
 
+      <!-- Over/Under Line & Edge Checker (Collapsible Card) -->
+      <details class="card" id="ouCard">
+        <summary>
+          <span class="sum-left">Over/Under Line &amp; Edge Checker</span>
+          <span class="badge" id="ouBadge">Student-t df=5</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="ml-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="tiny-note" style="font-weight:600;">Heavy-tailed Student-t (df=5) probabilities calibrated for cricket collapse tails.</div>
+              <button class="mini-btn" id="ouUseProjBtn" type="button">Set to projection</button>
+            </div>
+            <div class="ou-inputs-row">
+              <div class="field">
+                <label for="ouLineInput">Total Line (1st Inn)</label>
+                <input type="number" id="ouLineInput" step="0.5" min="1" placeholder="e.g. 149.5" />
+              </div>
+              <div class="field">
+                <label for="ouOddsOver">Bookie odds (Over)</label>
+                <input type="number" id="ouOddsOver" step="0.01" min="1.01" placeholder="e.g. 1.90" />
+              </div>
+              <div class="field">
+                <label for="ouOddsUnder">Bookie odds (Under)</label>
+                <input type="number" id="ouOddsUnder" step="0.01" min="1.01" placeholder="e.g. 1.90" />
+              </div>
+            </div>
+            <div class="ml-teams">
+              <div class="ml-team-card" id="ouOverCard">
+                <div class="ml-team-name"><span id="ouOverTitle">Over —</span><span class="tag" id="ouOverTag"></span></div>
+                <div class="ml-prob" id="ouProbOver">—</div>
+                <div class="ml-odds" id="ouOddsFairOver">Fair: —</div>
+              </div>
+              <div class="ml-team-card" id="ouUnderCard">
+                <div class="ml-team-name"><span id="ouUnderTitle">Under —</span><span class="tag" id="ouUnderTag"></span></div>
+                <div class="ml-prob" id="ouProbUnder">—</div>
+                <div class="ml-odds" id="ouOddsFairUnder">Fair: —</div>
+              </div>
+            </div>
+            <div class="ml-split-bar">
+              <div class="ml-bar-a" id="ouBarOver" style="width:50%;"></div>
+              <div class="ml-bar-b" id="ouBarUnder" style="width:50%;"></div>
+            </div>
+            <div class="pill" id="ouEdgeResult" style="text-align:center;">Enter a line &amp; odds to check edge</div>
+            <div class="tiny-note" id="ouExplain">—</div>
+          </div>
+        </div>
+      </details>
+
       <!-- Plain-English Breakdown (Collapsible Card) -->
       <details class="card">
         <summary>
@@ -1066,6 +1123,17 @@
           <div class="mini-val">${ml.metrics.log_loss.toFixed(4)} / ${ml.metrics.auc.toFixed(3)}</div>
         </div>
       ` : "";
+      const ou = comp.ou;
+      const ouCards = ou ? `
+        <div class="mini-card">
+          <div class="mini-label">O/U Log Loss (Student-t df=${ou.df} vs Normal)</div>
+          <div class="mini-val">${ou.student_t_ll.toFixed(4)} vs ${ou.normal_ll.toFixed(4)}</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Joint Ridge MAE (${ou.test_n} games)</div>
+          <div class="mini-val">±${ou.ridge_mae.toFixed(1)} runs (σ=${ou.sigma.toFixed(1)})</div>
+        </div>
+      ` : "";
       $("accuracyGrid").innerHTML = `
         <div class="mini-card">
           <div class="mini-label">Typical Miss (±)</div>
@@ -1084,6 +1152,7 @@
           <div class="mini-val">${comp.test_n} games</div>
         </div>
         ${mlCards}
+        ${ouCards}
       `;
 
       $("rankBadge").textContent = `${comp.team_stats.length} teams`;
@@ -1259,6 +1328,7 @@
       const total = Math.round((m.pred + vAdj + xiAdj) * 10) / 10;
       const low = Math.round((total - comp.mae) * 10) / 10;
       const high = Math.round((total + comp.mae) * 10) / 10;
+      lastProjTotal = total;
 
       $("projBadge").textContent = `${total.toFixed(1)} runs`;
       $("heroMatch").textContent = `${comp.full_label} · ${bat} bat 1st vs ${bowl}`;
@@ -1303,15 +1373,124 @@
       parts.push(vName ? `Venue ${vName}: ${fmtSigned(vAdj)}.` : "No specific venue selected — using overall average.");
       parts.push(Math.abs(xiAdj) < 0.05 ? "Using default last XI (0.0 swap tweak)." : `Squad changes shifted total by ${fmtSigned(xiAdj)}.`);
       $("breakdownNote").textContent = parts.join(" ");
+
+      updateOuChecker(comp);
     }
 
-    $("batSelect").addEventListener("change", () => { renderSquads(); updatePrediction(); });
-    $("bowlSelect").addEventListener("change", () => { renderSquads(); updatePrediction(); });
+    let lastProjTotal = 0;
+    let lastOu = { line: null, pOver: 0.5, fairOver: 2.0, fairUnder: 2.0 };
+    let ouLineUserEdited = false;
+
+    // Exact closed-form CDF for Student's t-distribution with df = 5
+    function studentT5Cdf(t) {
+      const x = t / Math.sqrt(5);
+      const u = 1 + x * x;
+      const val = 0.5 + (Math.atan(x) + (x / u) * (1 + 2 / (3 * u))) / Math.PI;
+      return Math.max(0.0001, Math.min(0.9999, val));
+    }
+
+    function updateOuChecker(compArg) {
+      const comp = compArg || DATA.competitions[currentId];
+      const ou = comp.ou;
+      if (!ou) {
+        $("ouCard").style.display = "none";
+        return;
+      }
+      $("ouCard").style.display = "";
+
+      const lineInput = $("ouLineInput");
+      if (!ouLineUserEdited && Number.isFinite(lastProjTotal) && lastProjTotal > 0) {
+        lineInput.value = (Math.floor(lastProjTotal) + 0.5).toFixed(1);
+      }
+
+      const line = parseFloat(lineInput.value);
+      const outEl = $("ouEdgeResult");
+      if (!Number.isFinite(line) || line <= 0) {
+        lastOu = { line: null, pOver: 0.5, fairOver: 2.0, fairUnder: 2.0 };
+        $("ouBadge").textContent = `Student-t df=${ou.df}`;
+        $("ouOverTitle").textContent = "Over —";
+        $("ouUnderTitle").textContent = "Under —";
+        $("ouProbOver").textContent = "—";
+        $("ouProbUnder").textContent = "—";
+        $("ouOddsFairOver").textContent = "Fair: —";
+        $("ouOddsFairUnder").textContent = "Fair: —";
+        outEl.textContent = "Enter a line & odds to check edge";
+        outEl.style.color = "";
+        return;
+      }
+
+      const scale = Math.max(1, Number(ou.t_scale || (ou.sigma * Math.sqrt(3 / 5))));
+      const pOver = studentT5Cdf((lastProjTotal - line) / scale);
+      const pUnder = 1 - pOver;
+      const fairOver = 1 / Math.max(0.001, pOver);
+      const fairUnder = 1 / Math.max(0.001, pUnder);
+      const valOver = 1 / Math.max(0.001, pOver - 0.03);
+      const valUnder = 1 / Math.max(0.001, pUnder - 0.03);
+      lastOu = { line, pOver, fairOver, fairUnder };
+
+      const overFav = pOver >= pUnder;
+      $("ouBadge").textContent = `${overFav ? "Over" : "Under"} ${line.toFixed(1)}: ${(Math.max(pOver, pUnder) * 100).toFixed(1)}%`;
+      $("ouOverTitle").textContent = `Over ${line.toFixed(1)}`;
+      $("ouUnderTitle").textContent = `Under ${line.toFixed(1)}`;
+      $("ouOverTag").textContent = overFav ? "Fav" : "Dog";
+      $("ouUnderTag").textContent = overFav ? "Dog" : "Fav";
+      $("ouOverCard").classList.toggle("fav", overFav);
+      $("ouUnderCard").classList.toggle("fav", !overFav);
+      $("ouProbOver").textContent = `${(pOver * 100).toFixed(1)}%`;
+      $("ouProbUnder").textContent = `${(pUnder * 100).toFixed(1)}%`;
+      $("ouOddsFairOver").textContent = `Fair: ${fairOver.toFixed(2)} · Value 3%: ${pOver > 0.04 ? valOver.toFixed(2) : "—"}`;
+      $("ouOddsFairUnder").textContent = `Fair: ${fairUnder.toFixed(2)} · Value 3%: ${pUnder > 0.04 ? valUnder.toFixed(2) : "—"}`;
+      $("ouBarOver").style.width = `${(pOver * 100).toFixed(1)}%`;
+      $("ouBarUnder").style.width = `${(pUnder * 100).toFixed(1)}%`;
+
+      const oOver = parseFloat($("ouOddsOver").value);
+      const oUnder = parseFloat($("ouOddsUnder").value);
+      const evalOu = (label, p, odds) => {
+        if (!Number.isFinite(odds) || odds <= 1.01) return null;
+        const edge = p - (1 / odds);
+        const b = odds - 1;
+        const qk = Math.max(0, Math.min(0.03, ((b * p - (1 - p)) / b) * 0.25));
+        return { label, edge, qk, odds };
+      };
+      const checks = [];
+      const co = evalOu(`Over ${line.toFixed(1)}`, pOver, oOver);
+      const cu = evalOu(`Under ${line.toFixed(1)}`, pUnder, oUnder);
+      if (co) checks.push(co);
+      if (cu) checks.push(cu);
+      if (!checks.length) {
+        outEl.textContent = "Enter Over/Under odds to check edge";
+        outEl.style.color = "";
+      } else {
+        checks.sort((x, y) => y.edge - x.edge);
+        const best = checks[0];
+        const ePct = (best.edge * 100).toFixed(1);
+        if (best.edge >= 0.02 && best.qk > 0) {
+          outEl.textContent = `VALUE: ${best.label} (+${ePct}% edge, ${(best.qk * 100).toFixed(1)}% Q-Kelly)`;
+          outEl.style.color = "var(--positive)";
+        } else {
+          outEl.textContent = `No value (${best.label} ${best.edge >= 0 ? "+" : ""}${ePct}% edge — pass)`;
+          outEl.style.color = "var(--negative)";
+        }
+      }
+
+      const dLl = ou.student_t_ll - ou.normal_ll;
+      $("ouExplain").textContent = `Centered on ${lastProjTotal.toFixed(1)} runs · Student-t df=${ou.df}, σ=${ou.sigma.toFixed(1)} (t-scale ${scale.toFixed(1)}) · Walk-forward O/U LL ${ou.student_t_ll.toFixed(4)} vs Normal ${ou.normal_ll.toFixed(4)} (${dLl >= 0 ? "+" : ""}${dLl.toFixed(4)}) on ${ou.test_n} games.`;
+    }
+
+    $("batSelect").addEventListener("change", () => { ouLineUserEdited = false; renderSquads(); updatePrediction(); });
+    $("bowlSelect").addEventListener("change", () => { ouLineUserEdited = false; renderSquads(); updatePrediction(); });
     $("venueSelect").addEventListener("change", updatePrediction);
     $("pitchSelect").addEventListener("change", updatePrediction);
     $("useXiToggle").addEventListener("change", updatePrediction);
     $("bookOddsA").addEventListener("input", updateEdgeChecker);
     $("bookOddsB").addEventListener("input", updateEdgeChecker);
+    $("ouLineInput").addEventListener("input", () => { ouLineUserEdited = true; updateOuChecker(); });
+    $("ouOddsOver").addEventListener("input", () => updateOuChecker());
+    $("ouOddsUnder").addEventListener("input", () => updateOuChecker());
+    $("ouUseProjBtn").addEventListener("click", () => {
+      ouLineUserEdited = false;
+      updateOuChecker();
+    });
 
     $("batAllBtn").addEventListener("click", () => {
       batSelected = new Set(getTeamSquad($("batSelect").value).map((p) => p.name));
@@ -1358,6 +1537,7 @@
         `${$("batSelect").value} (bat 1st) vs ${$("bowlSelect").value}`,
         `Predicted 1st-Inn Total: ${$("heroTotal").textContent.trim()}`,
         `Ballpark Range: ${$("heroRange").textContent.trim()}`,
+        ...(lastOu.line !== null ? [`O/U ${lastOu.line.toFixed(1)} (Student-t df=5): Over ${(lastOu.pOver * 100).toFixed(1)}% (fair ${lastOu.fairOver.toFixed(2)}) / Under ${((1 - lastOu.pOver) * 100).toFixed(1)}% (fair ${lastOu.fairUnder.toFixed(2)})`] : []),
         `Venue: ${$("venueSelect").value || "Any / Unknown"}`,
         `Pitch note: ${$("pitchSelect").value} (context only)`,
       ].join("\n");

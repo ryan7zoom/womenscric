@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import sys
 import zipfile
 from collections import defaultdict
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import t as student_t
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
@@ -160,6 +162,103 @@ def _recent_matches_payload(rows: list[RichMatch1st], scale: float = 1.0, limit:
     return out
 
 
+def _ou_log_loss(y: np.ndarray, p: np.ndarray) -> float:
+    pc = np.clip(p, 1e-4, 1.0 - 1e-4)
+    return float(-np.mean(y * np.log(pc) + (1.0 - y) * np.log(1.0 - pc)))
+
+
+def _compute_ou_calibration(
+    rows: list[RichMatch1st],
+    today_dt: datetime,
+    hl: float = 180.0,
+    l2: float = 10.0,
+    l2_ven: float = 18.0,
+    scale: float = 1.0,
+    df: int = 5,
+) -> tuple[dict[str, Any], float, dict[str, float], dict[str, float], dict[str, float]]:
+    """Run causal 60/40 walk-forward Joint Ridge & fit Student-t O/U calibration.
+
+    Returns (ou_payload, ridge_base, ridge_bat, ridge_bowl, ridge_ven).
+    """
+    ordered = sorted(rows, key=lambda x: (x.match_date, x.match_id))
+    teams = sorted({r.batting_team for r in ordered} | {r.bowling_team for r in ordered})
+    venues = sorted({r.venue for r in ordered if r.venue})
+    ti = {t: k for k, t in enumerate(teams)}
+    vi = {v: k for k, v in enumerate(venues)}
+    nt, nv = len(teams), len(venues)
+    p_dim = 2 * nt + nv
+
+    def _fit_ridge(hist: list[RichMatch1st], ref_dt: datetime) -> tuple[float, np.ndarray]:
+        ws = np.array(
+            [0.5 ** (max(0, (ref_dt - (_parse_date(h.match_date) or ref_dt)).days) / hl) for h in hist],
+            dtype=float,
+        )
+        hy = np.array([h.norm_total_runs for h in hist], dtype=float)
+        lg = float(np.sum(ws * hy) / max(np.sum(ws), 1e-6))
+        X = np.zeros((len(hist), p_dim), dtype=float)
+        for j, h in enumerate(hist):
+            X[j, ti[h.batting_team]] = 1.0
+            X[j, nt + ti[h.bowling_team]] = 1.0
+            if h.venue and h.venue in vi:
+                X[j, 2 * nt + vi[h.venue]] = 1.0
+        sw = np.sqrt(ws)
+        Xw = X * sw[:, None]
+        yw = (hy - lg) * sw
+        reg = np.full(p_dim, l2, dtype=float)
+        reg[2 * nt:] = l2_ven
+        beta = np.linalg.solve(Xw.T @ Xw + np.diag(reg), Xw.T @ yw)
+        return lg, beta
+
+    split = max(20, int(round(0.60 * len(ordered))))
+    ys: list[float] = []
+    preds: list[float] = []
+    lines: list[float] = []
+    for i in range(split, len(ordered)):
+        r = ordered[i]
+        now_dt = _parse_date(r.match_date) or today_dt
+        lg, beta = _fit_ridge(ordered[:i], now_dt)
+        pr = lg + beta[ti[r.batting_team]] + beta[nt + ti[r.bowling_team]]
+        if r.venue and r.venue in vi:
+            pr += beta[2 * nt + vi[r.venue]]
+        ys.append(r.norm_total_runs * scale)
+        preds.append(float(pr) * scale)
+        lines.append(lg * scale)
+
+    y_arr = np.array(ys, dtype=float)
+    p_arr = np.array(preds, dtype=float)
+    l_arr = np.array(lines, dtype=float)
+    resids = y_arr - p_arr
+    sig = float(np.std(resids)) if len(resids) > 1 else 25.0 * scale
+    mae_ridge = float(np.mean(np.abs(resids))) if len(resids) else 0.0
+    rmse_ridge = float(np.sqrt(np.mean(resids ** 2))) if len(resids) else 0.0
+
+    y_over = (y_arr > l_arr).astype(float)
+    erf_vec = np.vectorize(math.erf)
+    p_norm = 0.5 * (1.0 + erf_vec((p_arr - l_arr) / max(sig * math.sqrt(2.0), 1.0)))
+    ll_norm = _ou_log_loss(y_over, p_norm) if len(y_over) else 0.6931
+    t_scale = sig * math.sqrt((df - 2.0) / df)
+    p_t = student_t.cdf((p_arr - l_arr) / max(t_scale, 1.0), df=df)
+    ll_t = _ou_log_loss(y_over, p_t) if len(y_over) else 0.6931
+
+    full_lg, full_beta = _fit_ridge(ordered, today_dt)
+    ridge_bat = {t: round(float(full_beta[ti[t]]) * scale, 2) for t in teams}
+    ridge_bowl = {t: round(float(full_beta[nt + ti[t]]) * scale, 2) for t in teams}
+    ridge_ven = {v: round(float(full_beta[2 * nt + vi[v]]) * scale, 2) for v in venues}
+
+    ou_payload = {
+        "df": int(df),
+        "sigma": round(sig, 2),
+        "t_scale": round(t_scale, 2),
+        "ridge_mae": round(mae_ridge, 2),
+        "ridge_rmse": round(rmse_ridge, 2),
+        "normal_ll": round(ll_norm, 4),
+        "student_t_ll": round(ll_t, 4),
+        "test_n": int(len(y_arr)),
+        "model": f"Joint Ridge + Student-t (df={df})",
+    }
+    return ou_payload, round(full_lg * scale, 2), ridge_bat, ridge_bowl, ridge_ven
+
+
 def _build_international(all_rows: list[RichMatch1st], cfg: Any, fmt_key: str, today_dt: datetime) -> dict[str, Any]:
     fmt = "t20" if fmt_key == "t20i" else "odi"
     today_iso = today_dt.strftime("%Y-%m-%d")
@@ -264,6 +363,16 @@ def _build_international(all_rows: list[RichMatch1st], cfg: Any, fmt_key: str, t
         })
     team_stats.sort(key=lambda x: -x["elo"])
 
+    ou_payload, _, _, _, _ = _compute_ou_calibration(
+        intl_rows,
+        today_dt,
+        hl=180.0 if fmt == "t20" else 240.0,
+        l2=10.0,
+        l2_ven=18.0,
+        scale=1.0,
+        df=5,
+    )
+
     return {
         "id": fmt_key,
         "label": "T20I (Top 10)" if fmt == "t20" else "ODI (Top 10)",
@@ -283,6 +392,7 @@ def _build_international(all_rows: list[RichMatch1st], cfg: Any, fmt_key: str, t
         "venues": venues[:80],
         "matchups": matchups,
         "team_stats": team_stats,
+        "ou": ou_payload,
         "recent_matches": _recent_matches_payload(intl_rows, 1.0, 12),
     }
 
@@ -362,6 +472,16 @@ def _build_league(all_rows: list[RichMatch1st], sid: str, today_dt: datetime) ->
         })
     team_stats.sort(key=lambda x: -x["elo"])
 
+    ou_payload, _, _, _, _ = _compute_ou_calibration(
+        rows,
+        today_dt,
+        hl=180.0,
+        l2=12.0,
+        l2_ven=15.0,
+        scale=scale,
+        df=5,
+    )
+
     return {
         "id": sid,
         "label": meta["label"],
@@ -377,6 +497,7 @@ def _build_league(all_rows: list[RichMatch1st], sid: str, today_dt: datetime) ->
         "venues": venues,
         "matchups": matchups,
         "team_stats": team_stats,
+        "ou": ou_payload,
         "recent_matches": _recent_matches_payload(rows, scale, 12),
     }
 
