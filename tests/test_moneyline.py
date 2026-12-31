@@ -10,6 +10,7 @@ from wcm.modeling.moneyline import (
     build_all_moneylines,
     canon_team,
     fair_decimal_odds,
+    infer_home_team,
     sigmoid,
 )
 
@@ -23,6 +24,13 @@ def test_canon_team_aliases() -> None:
     assert "Royal Challengers Bangalore" in TEAM_ALIASES
 
 
+def test_infer_home_team() -> None:
+    assert infer_home_team("North Sydney Oval") == "Australia"
+    assert infer_home_team("Wankhede Stadium, Mumbai") == "India"
+    assert infer_home_team("Basin Reserve, Wellington") == "New Zealand"
+    assert infer_home_team("Mystery Neutral Ground") is None
+
+
 def test_fair_decimal_odds_and_sigmoid() -> None:
     assert fair_decimal_odds(0.5) == 2.0
     assert fair_decimal_odds(0.8) == 1.25
@@ -34,11 +42,12 @@ def test_build_all_moneylines_symmetry_and_metrics() -> None:
     comp_teams = {
         "w_super_smash": ["Wellington", "Otago", "Auckland", "Canterbury", "Northern Districts", "Central Districts"],
         "t20i": ["Australia", "England", "India", "New Zealand", "South Africa"],
+        "odi": ["Australia", "England", "India", "New Zealand", "South Africa"],
         "wbbl": ["Brisbane Heat", "Perth Scorchers", "Adelaide Strikers", "Sydney Sixers"],
     }
     payloads, player_ratings = build_all_moneylines(RAW_DIR, comp_teams, datetime(2026, 12, 31))
 
-    assert set(payloads.keys()) == {"w_super_smash", "t20i", "wbbl"}
+    assert set(payloads.keys()) == {"w_super_smash", "t20i", "odi", "wbbl"}
     assert len(player_ratings) > 100
 
     for cid, pl in payloads.items():
@@ -62,7 +71,10 @@ def test_build_all_moneylines_symmetry_and_metrics() -> None:
                 )
                 assert abs(ab["fair_a"] - round(1.0 / ab["p_a"], 2)) <= 0.02
 
-    # Confirm Super Smash and T20I beat coin flip significantly
+    # Confirm Super Smash, T20I, and ODI beat coin flip significantly
     assert payloads["w_super_smash"]["metrics"]["p_vs_coin"] < 0.05
     assert payloads["t20i"]["metrics"]["p_vs_coin"] < 0.01
+    assert payloads["odi"]["metrics"]["auc"] > 0.80
+    assert payloads["odi"]["home_bonus_elo"] == 35.0
+    assert len(payloads["odi"]["venue_home"]) > 30
     assert payloads["wbbl"]["metrics"]["log_loss"] < payloads["wbbl"]["metrics"]["elo24_log_loss"]

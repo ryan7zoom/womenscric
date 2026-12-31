@@ -70,6 +70,51 @@ PLAYER_PRIOR_BALLS: float = 140.0
 WICKET_RUN_EQUIV: float = 18.0
 
 
+# Unambiguous international ground/city keywords -> home country (for ODI home bonus)
+INTL_HOME_MAP: tuple[tuple[str, str], ...] = (
+    ("melbourne", "Australia"), ("sydney", "Australia"), ("brisbane", "Australia"),
+    ("perth", "Australia"), ("adelaide", "Australia"), ("hobart", "Australia"),
+    ("canberra", "Australia"), ("north sydney", "Australia"), ("junction oval", "Australia"),
+    ("manuka oval", "Australia"), ("carrara", "Australia"),
+    ("lord's", "England"), ("kennington oval", "England"), ("old trafford", "England"),
+    ("edgbaston", "England"), ("trent bridge", "England"), ("headingley", "England"),
+    ("rose bowl", "England"), ("county ground, bristol", "England"), ("derby", "England"),
+    ("taunton", "England"), ("chelmsford", "England"), ("hove", "England"),
+    ("canterbury", "England"), ("southampton", "England"), ("leeds", "England"),
+    ("wankhede", "India"), ("chinnaswamy", "India"), ("dy patil", "India"),
+    ("brabourne", "India"), ("chepauk", "India"), ("eden gardens", "India"),
+    ("narendra modi", "India"), ("guwahati", "India"), ("nagpur", "India"),
+    ("lucknow", "India"), ("rajkot", "India"), ("vadodara", "India"),
+    ("visakhapatnam", "India"), ("indore", "India"), ("mohali", "India"),
+    ("basin reserve", "New Zealand"), ("hagley oval", "New Zealand"), ("seddon park", "New Zealand"),
+    ("bay oval", "New Zealand"), ("eden park", "New Zealand"), ("university oval", "New Zealand"),
+    ("mclean park", "New Zealand"), ("saxton oval", "New Zealand"), ("john davies", "New Zealand"),
+    ("newlands", "South Africa"), ("wanderers", "South Africa"), ("supersport", "South Africa"),
+    ("centurion", "South Africa"), ("kingsmead", "South Africa"), ("st george", "South Africa"),
+    ("boland park", "South Africa"), ("willowmoore", "South Africa"), ("buffalo park", "South Africa"),
+    ("potchefstroom", "South Africa"), ("kimberley", "South Africa"),
+    ("kensington oval", "West Indies"), ("brian lara", "West Indies"), ("providence", "West Indies"),
+    ("queen's park oval", "West Indies"), ("sabina park", "West Indies"), ("sir vivian richards", "West Indies"),
+    ("daren sammy", "West Indies"), ("warner park", "West Indies"), ("arnos vale", "West Indies"),
+    ("premadasa", "Sri Lanka"), ("dambulla", "Sri Lanka"), ("pallekele", "Sri Lanka"),
+    ("galle", "Sri Lanka"), ("colombo", "Sri Lanka"), ("hambantota", "Sri Lanka"),
+    ("gaddafi", "Pakistan"), ("national stadium, karachi", "Pakistan"), ("rawalpindi", "Pakistan"),
+    ("multan", "Pakistan"), ("iqbal stadium", "Pakistan"),
+    ("shere bangla", "Bangladesh"), ("sylhet", "Bangladesh"), ("chattogram", "Bangladesh"),
+    ("mirpur", "Bangladesh"), ("zahur ahmed", "Bangladesh"),
+    ("malahide", "Ireland"), ("clontarf", "Ireland"), ("stormont", "Ireland"), ("bready", "Ireland"),
+)
+
+
+def infer_home_team(venue: str, city: str = "") -> str | None:
+    """Return home country for an unambiguous international venue, else None."""
+    text = f"{venue} {city}".lower()
+    for kw, team in INTL_HOME_MAP:
+        if kw in text:
+            return team
+    return None
+
+
 @dataclass(frozen=True)
 class MoneylineRecipe:
     category: str
@@ -82,6 +127,8 @@ class MoneylineRecipe:
     w_pl: float
     confidence: str
     note: str
+    season_reg: float | None = None
+    home_elo_bonus: float = 0.0
 
 
 MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
@@ -99,7 +146,7 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
     ),
     "odi": MoneylineRecipe(
         category="intl",
-        label="MOV-Elo (Full ODI)",
+        label="MOV-Elo + Home Ground (ODI)",
         k_val=24.0,
         idle_hl_days=None,
         use_mov=True,
@@ -107,19 +154,21 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
         w_nrr=0.00,
         w_pl=0.00,
         confidence="High",
-        note="Strongest toss-free signal — 50-over format reduces match luck.",
+        note="Strongest toss-free signal — adds validated +35 Elo home-ground edge when venue is known.",
+        home_elo_bonus=35.0,
     ),
     "w_super_smash": MoneylineRecipe(
         category="domestic",
-        label="Decayed MOV-Elo + NRR + XI",
+        label="Off-Season MOV-Elo + NRR + XI",
         k_val=28.0,
-        idle_hl_days=730.0,
+        idle_hl_days=None,
         use_mov=True,
         w_elo=0.80,
         w_nrr=0.10,
         w_pl=0.10,
         confidence="Good",
-        note="NZ domestic cores stay fairly stable — validated toss-free win edge.",
+        note="NZ domestic cores stay stable — 20% off-season reset (120d+ gap) improved LL, AUC & ECE.",
+        season_reg=0.80,
     ),
     "wcpl": MoneylineRecipe(
         category="domestic",
@@ -204,6 +253,8 @@ class MoneylineMatch:
     total_runs_game: int
     total_balls_game: int
     total_wkts_game: int
+    venue: str = ""
+    home_a: float = 0.0
 
 
 def canon_team(name: str) -> str:
@@ -351,6 +402,15 @@ def load_moneyline_matches(raw_dir: Path, comp_ids: list[str] | None = None) -> 
                                 tot_w += len(wkts)
 
                 d_str = str(dates[0])
+                venue = str(info.get("venue") or "").strip()
+                city = str(info.get("city") or "").strip()
+                home_a = 0.0
+                if comp_id == "odi":
+                    ht = infer_home_team(venue, city)
+                    if ht == t_a:
+                        home_a = 1.0
+                    elif ht == t_b:
+                        home_a = -1.0
                 rows.append(MoneylineMatch(
                     comp_id=comp_id,
                     match_id=f"{comp_id}_{Path(fn).stem}",
@@ -370,6 +430,8 @@ def load_moneyline_matches(raw_dir: Path, comp_ids: list[str] | None = None) -> 
                     total_runs_game=tot_r,
                     total_balls_game=tot_b,
                     total_wkts_game=tot_w,
+                    venue=venue,
+                    home_a=home_a,
                 ))
     rows.sort(key=lambda r: (r.date_str, r.match_id))
     return rows
@@ -529,9 +591,13 @@ def build_all_moneylines(
 
         def _decay(t: str, now_dt: datetime) -> float:
             r = elo_m[t]
-            if recipe.idle_hl_days is None or t not in last_dt:
+            if t not in last_dt:
                 return r
             days = max(0, (now_dt - last_dt[t]).days)
+            if recipe.season_reg is not None and days > 120:
+                return 1500.0 + (r - 1500.0) * recipe.season_reg
+            if recipe.idle_hl_days is None or days <= 0:
+                return r
             return 1500.0 + (r - 1500.0) * (0.5 ** (days / recipe.idle_hl_days))
 
         def _nrr(t: str, now_dt: datetime) -> float:
@@ -547,14 +613,15 @@ def build_all_moneylines(
             elo24_d[i] = elo24[r.team_a] - elo24[r.team_b]
             da = _decay(r.team_a, r.dt)
             db = _decay(r.team_b, r.dt)
-            mov_d[i] = da - db
+            home_shift = recipe.home_elo_bonus * r.home_a
+            mov_d[i] = (da - db) + home_shift
             nrr_d[i] = _nrr(r.team_a, r.dt) - _nrr(r.team_b, r.dt)
 
             pa24 = 1.0 / (1.0 + 10.0 ** ((elo24[r.team_b] - elo24[r.team_a]) / 400.0))
             elo24[r.team_a] += 24.0 * (y_arr[i] - pa24)
             elo24[r.team_b] += 24.0 * ((1.0 - y_arr[i]) - (1.0 - pa24))
 
-            pa_m = 1.0 / (1.0 + 10.0 ** ((db - da) / 400.0))
+            pa_m = 1.0 / (1.0 + 10.0 ** ((db - da - home_shift) / 400.0))
             ke = recipe.k_val * (r.mov_score if recipe.use_mov else 1.0)
             elo_m[r.team_a] = da + ke * (y_arr[i] - pa_m)
             elo_m[r.team_b] = db + ke * ((1.0 - y_arr[i]) - (1.0 - pa_m))
@@ -626,6 +693,14 @@ def build_all_moneylines(
                     "pl_l": round(p_l, 4),
                 }
 
+        venue_home: dict[str, str] = {}
+        if recipe.home_elo_bonus > 0:
+            for r in rows:
+                if r.venue and r.venue not in venue_home:
+                    ht = infer_home_team(r.venue)
+                    if ht:
+                        venue_home[r.venue] = ht
+
         payloads[comp_id] = {
             "category": recipe.category,
             "recipe": recipe.label,
@@ -635,6 +710,8 @@ def build_all_moneylines(
             "w_nrr": recipe.w_nrr,
             "w_pl": recipe.w_pl,
             "pl_scale": PL_LOGIT_SCALE,
+            "home_bonus_elo": recipe.home_elo_bonus,
+            "venue_home": venue_home,
             "metrics": metrics,
             "ratings": ratings,
             "matchups": matchups,

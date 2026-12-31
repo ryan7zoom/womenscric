@@ -1180,7 +1180,21 @@
       }
 
       const baseLogit = row.elo_l + row.nrr_l + row.pl_l;
-      const pA = sigmoid(baseLogit + xiLogitDelta);
+      const vName = $("venueSelect").value;
+      let homeLogitDelta = 0;
+      let homeNote = "";
+      if (ml.home_bonus_elo > 0 && ml.venue_home && vName && ml.venue_home[vName]) {
+        const ht = ml.venue_home[vName];
+        const eloScale = Math.LN10 / 400;
+        if (ht === teamA) {
+          homeLogitDelta = ml.w_elo * eloScale * ml.home_bonus_elo;
+          homeNote = ` · Home: ${teamA} (+${ml.home_bonus_elo} Elo)`;
+        } else if (ht === teamB) {
+          homeLogitDelta = -ml.w_elo * eloScale * ml.home_bonus_elo;
+          homeNote = ` · Home: ${teamB} (+${ml.home_bonus_elo} Elo)`;
+        }
+      }
+      const pA = sigmoid(baseLogit + xiLogitDelta + homeLogitDelta);
       const pB = 1 - pA;
       const fairA = (1 / Math.max(0.001, pA));
       const fairB = (1 / Math.max(0.001, pB));
@@ -1214,7 +1228,7 @@
 
       const m = ml.metrics;
       const pTxt = m.p_vs_coin < 0.001 ? "<0.001" : m.p_vs_coin.toFixed(3);
-      $("mlExplain").textContent = `${ml.recipe} · Tested on ${m.test_n} games: ${m.acc.toFixed(1)}% wins, LL ${m.log_loss.toFixed(4)} (vs Elo-24 ${m.elo24_log_loss.toFixed(4)}), p=${pTxt} vs coin flip. ${ml.note}`;
+      $("mlExplain").textContent = `${ml.recipe}${homeNote} · Tested on ${m.test_n} games: ${m.acc.toFixed(1)}% wins, LL ${m.log_loss.toFixed(4)} (vs Elo-24 ${m.elo24_log_loss.toFixed(4)}), p=${pTxt} vs coin flip. ${ml.note}`;
       updateEdgeChecker();
     }
 
