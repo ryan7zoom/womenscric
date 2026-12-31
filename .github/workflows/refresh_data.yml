@@ -26,8 +26,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install requests
-        run: pip install requests
+      - name: Install minimal dependencies
+        run: pip install requests numpy PyYAML pandas pyarrow
 
       - name: Download updated Cricsheet women's ZIPs & verify integrity
         run: |
@@ -61,14 +61,19 @@ jobs:
               print(f"Verified & updated {rel_path} ({len(resp.content):,} bytes)")
           PY
 
+      - name: Rebuild GitHub Pages web data
+        env:
+          PYTHONPATH: src
+        run: python scripts/build_web_data.py
+
       - name: Commit updated data files only if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/w_t20i.zip data/raw/w_odi.zip data/raw/wbbl.zip data/raw/wpl.zip data/raw/w_hundred.zip data/raw/w_super_smash.zip data/raw/w_t20_blast.zip data/raw/wcpl.zip
+          git add data/raw/w_t20i.zip data/raw/w_odi.zip data/raw/wbbl.zip data/raw/wpl.zip data/raw/w_hundred.zip data/raw/w_super_smash.zip data/raw/w_t20_blast.zip data/raw/wcpl.zip docs/data.json
           if git diff --cached --quiet; then
             echo "No data changes detected."
           else
-            git commit -m "chore: refresh Cricsheet women's match data"
+            git commit -m "chore: refresh Cricsheet women's match data and web tables"
             git push
           fi

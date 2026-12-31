@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Women's Cricket 1st-Innings Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --surface: #ffffff;
+      --surface-2: #edf1f9;
+      --surface-3: #e3e9f6;
+      --primary: #1a56db;
+      --primary-container: #dbe7ff;
+      --on-primary-container: #0b2d7a;
+      --text: #161b26;
+      --muted: #5a6478;
+      --border: #dfe5f1;
+      --positive: #0f766e;
+      --positive-bg: #dcf7f3;
+      --negative: #b42318;
+      --negative-bg: #fee4e2;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.04);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #18202f;
+      --surface-2: #212c40;
+      --surface-3: #2a3750;
+      --primary: #8ab4ff;
+      --primary-container: #1f3a6e;
+      --on-primary-container: #dce8ff;
+      --text: #edf1f7;
+      --muted: #9aa7bd;
+      --border: #2c3850;
+      --positive: #5eead4;
+      --positive-bg: #133834;
+      --negative: #fda29b;
+      --negative-bg: #441c1a;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top App Bar Card */
+    .topbar {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .icon-btn:hover { background: var(--surface-3); }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Chip Row Card */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.15s ease;
+    }
+    .chip:hover { background: var(--surface-2); }
+    .chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(26, 86, 219, 0.18);
+    }
+
+    /* Rounded Collapsible Cards */
+    details.card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    details.card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      user-select: none;
+    }
+    details.card > summary::-webkit-details-marker { display: none; }
+    details.card > summary .sum-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    details.card > summary .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .chev {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    details.card[open] > summary .chev { transform: rotate(180deg); }
+    .card-body {
+      padding: 0 20px 20px;
+    }
+
+    /* Hero Projection Card */
+    .hero-score-box {
+      background: linear-gradient(135deg, var(--primary-container), var(--surface-2));
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .match-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--on-primary-container);
+      margin-bottom: 4px;
+    }
+    .big-total {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--on-primary-container);
+    }
+    .big-total span {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-left: 4px;
+      opacity: 0.8;
+    }
+    .range-pill {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .range-bar {
+      position: relative;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+    }
+    [data-theme="dark"] .range-bar { background: rgba(0, 0, 0, 0.35); }
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      opacity: 0.38;
+    }
+    .range-dot {
+      position: absolute;
+      top: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      transform: translateX(-50%);
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .primary-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .primary-btn { color: #0c1830; }
+    .primary-btn:hover { filter: brightness(1.06); }
+    .tiny-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+    .swap-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Mini Stat Cards */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .mini-grid { grid-template-columns: 1fr; }
+    }
+    .mini-card {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .mini-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .val-pos { color: var(--positive); }
+    .val-neg { color: var(--negative); }
+
+    /* List Cards (Rankings & Recent Matches) */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .list-row {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .row-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .loading {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Women's Cricket Predictor</h1>
+        <div class="subtitle" id="updatedAt">Loading latest match data…</div>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button">Dark mode</button>
+    </header>
+
+    <div id="loading" class="loading">Loading precomputed match tables…</div>
+
+    <main id="content" style="display:none; flex-direction:column; gap:14px;">
+      <!-- Tournament / Format Selector (Collapsible Card) -->
+      <details class="card" open>
+        <summary>
+          <span class="sum-left">Choose Tournament or Format</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="chips-wrap" id="compChips"></div>
+          <div class="tiny-note" id="compNote" style="margin-top:10px;"></div>
+        </div>
+      </details>
+
+      <!-- Match Setup (Collapsible Card) -->
+      <details class="card" open>
+        <summary>
+          <span class="sum-left">Match Setup</span>
+          <span class="badge" id="setupBadge">—</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="batSelect">Batting 1st</label>
+              <select id="batSelect"></select>
+            </div>
+            <div class="field">
+              <label for="bowlSelect">Bowling 1st</label>
+              <select id="bowlSelect"></select>
+            </div>
+            <div class="field">
+              <label for="venueSelect">Venue (optional)</label>
+              <select id="venueSelect"></select>
+            </div>
+            <div class="field">
+              <label for="pitchSelect">Pitch note (context only)</label>
+              <select id="pitchSelect">
+                <option value="balanced">Balanced</option>
+                <option value="slow">Slow / Grippy</option>
+                <option value="flat">Flat / High-scoring</option>
+              </select>
+            </div>
+          </div>
+          <div class="swap-row">
+            <button class="icon-btn" id="swapBtn" type="button">⇄ Swap batting &amp; bowling</button>
+            <span class="tiny-note">Updates instantly — no GitHub run needed.</span>
+          </div>
+        </div>
+      </details>
+
+      <!-- Projected 1st-Innings Total (Collapsible Card) -->
+      <details class="card" open>
+        <summary>
+          <span class="sum-left">1st-Innings Projection</span>
+          <span class="badge" id="projBadge">—</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="hero-score-box">
+            <div class="hero-top">
+              <div>
+                <div class="match-title" id="heroMatch">—</div>
+                <div class="big-total" id="heroTotal">—<span>runs</span></div>
+              </div>
+              <div class="range-pill" id="heroRange">—</div>
+            </div>
+            <div>
+              <div class="range-bar">
+                <div class="range-fill" id="rangeFill"></div>
+                <div class="range-dot" id="rangeDot"></div>
+              </div>
+              <div class="range-labels">
+                <span id="axisMin">—</span>
+                <span id="axisMid">Average</span>
+                <span id="axisMax">—</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-btn" id="copyBtn" type="button">Copy summary</button>
+              <span class="tiny-note" id="pitchLabel">Pitch note: balanced (context only)</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Plain-English Breakdown (Collapsible Card) -->
+      <details class="card">
+        <summary>
+          <span class="sum-left">How This Number Was Built</span>
+          <span class="badge">Plain English</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="mini-grid" id="breakdownGrid"></div>
+          <div class="tiny-note" id="breakdownNote" style="margin-top:10px;"></div>
+        </div>
+      </details>
+
+      <!-- Accuracy Report Card (Collapsible Card) -->
+      <details class="card">
+        <summary>
+          <span class="sum-left">Past Accuracy Check</span>
+          <span class="badge" id="accBadge">—</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="mini-grid" id="accuracyGrid"></div>
+        </div>
+      </details>
+
+      <!-- Team Rankings (Collapsible Card) -->
+      <details class="card">
+        <summary>
+          <span class="sum-left">Team Strength &amp; Avg Totals</span>
+          <span class="badge" id="rankBadge">—</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="list" id="rankingList"></div>
+        </div>
+      </details>
+
+      <!-- Recent Matches (Collapsible Card) -->
+      <details class="card">
+        <summary>
+          <span class="sum-left">Recent Clean Matches</span>
+          <span class="badge" id="recentBadge">Last 12</span>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="card-body">
+          <div class="list" id="recentList"></div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    let DATA = null;
+    let currentId = "t20i";
+
+    const $ = (id) => document.getElementById(id);
+
+    // Theme handling
+    const savedTheme = localStorage.getItem("wcm_theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    $("themeBtn").textContent = savedTheme === "dark" ? "Light mode" : "Dark mode";
+    $("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("wcm_theme", next);
+      $("themeBtn").textContent = next === "dark" ? "Light mode" : "Dark mode";
+    });
+
+    function fmtSigned(v) {
+      const n = Number(v || 0);
+      return (n >= 0 ? "+" : "") + n.toFixed(1) + " runs";
+    }
+
+    function renderChips() {
+      const wrap = $("compChips");
+      wrap.innerHTML = "";
+      DATA.order.forEach((id) => {
+        const comp = DATA.competitions[id];
+        if (!comp) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (id === currentId ? " active" : "");
+        btn.textContent = comp.label;
+        btn.addEventListener("click", () => selectCompetition(id));
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectCompetition(id) {
+      currentId = id;
+      renderChips();
+      const comp = DATA.competitions[id];
+      $("compNote").textContent = comp.note;
+      $("setupBadge").textContent = comp.label;
+
+      const bat = $("batSelect");
+      const bowl = $("bowlSelect");
+      bat.innerHTML = "";
+      bowl.innerHTML = "";
+      comp.teams.forEach((t) => {
+        bat.add(new Option(t, t));
+        bowl.add(new Option(t, t));
+      });
+      if (comp.teams.includes("India") && comp.teams.includes("South Africa")) {
+        bat.value = "India";
+        bowl.value = "South Africa";
+      } else if (comp.teams.length > 1) {
+        bat.value = comp.teams[0];
+        bowl.value = comp.teams[1];
+      }
+
+      const venue = $("venueSelect");
+      venue.innerHTML = "";
+      venue.add(new Option("Any / Unknown venue (use average)", ""));
+      comp.venues.forEach((v) => {
+        const sign = v.adj !== 0 ? ` (${v.adj > 0 ? "+" : ""}${v.adj})` : "";
+        venue.add(new Option(`${v.name}${sign} — ${v.matches} games`, v.name));
+      });
+
+      renderStaticCards(comp);
+      updatePrediction();
+    }
+
+    function renderStaticCards(comp) {
+      $("accBadge").textContent = `${comp.test_n} past games`;
+      $("accuracyGrid").innerHTML = `
+        <div class="mini-card">
+          <div class="mini-label">Typical Miss (±)</div>
+          <div class="mini-val">±${comp.mae.toFixed(1)} runs</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Clean History Used</div>
+          <div class="mini-val">${comp.clean_matches} games</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Recent Overall Average</div>
+          <div class="mini-val">${comp.base_avg.toFixed(1)} runs</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Games Tested</div>
+          <div class="mini-val">${comp.test_n} games</div>
+        </div>
+      `;
+
+      $("rankBadge").textContent = `${comp.team_stats.length} teams`;
+      $("rankingList").innerHTML = comp.team_stats.map((t, i) => `
+        <div class="list-row">
+          <div class="row-main">
+            <div class="row-title">#${i + 1} ${t.team}</div>
+            <div class="row-sub">Bat avg ${t.avg_bat} · Concede avg ${t.avg_concede} · ${t.matches} games</div>
+          </div>
+          <div class="pill">${t.elo.toFixed(0)} pts</div>
+        </div>
+      `).join("");
+
+      $("recentList").innerHTML = comp.recent_matches.map((m) => `
+        <div class="list-row">
+          <div class="row-main">
+            <div class="row-title">${m.bat} vs ${m.bowl}</div>
+            <div class="row-sub">${m.date} · ${m.venue || "Unknown venue"}</div>
+          </div>
+          <div class="pill">${m.runs}/${m.wkts}</div>
+        </div>
+      `).join("");
+    }
+
+    function updatePrediction() {
+      const comp = DATA.competitions[currentId];
+      const bat = $("batSelect").value;
+      const bowl = $("bowlSelect").value;
+      const vName = $("venueSelect").value;
+      const pitch = $("pitchSelect").value;
+
+      if (bat === bowl && comp.teams.length > 1) {
+        const alt = comp.teams.find((t) => t !== bat);
+        $("bowlSelect").value = alt;
+        return updatePrediction();
+      }
+
+      const key = `${bat}||${bowl}`;
+      const m = comp.matchups[key] || { pred: comp.base_avg, rpo_adj: 0, elo_adj: 0, extra_adj: 0 };
+      const vObj = comp.venues.find((v) => v.name === vName);
+      const vAdj = vObj ? Number(vObj.adj) : 0;
+
+      const total = Math.round((m.pred + vAdj) * 10) / 10;
+      const low = Math.round((total - comp.mae) * 10) / 10;
+      const high = Math.round((total + comp.mae) * 10) / 10;
+
+      $("projBadge").textContent = `${total.toFixed(1)} runs`;
+      $("heroMatch").textContent = `${comp.full_label} · ${bat} bat 1st vs ${bowl}`;
+      $("heroTotal").innerHTML = `${total.toFixed(1)}<span>runs</span>`;
+      $("heroRange").textContent = `${low.toFixed(1)} – ${high.toFixed(1)} (±${comp.mae.toFixed(1)})`;
+      $("pitchLabel").textContent = `Pitch note: ${pitch} (context only, no adjustment)`;
+
+      const axisMin = comp.id === "odi" ? 120 : (comp.id === "w_hundred" ? 80 : 90);
+      const axisMax = comp.id === "odi" ? 360 : (comp.id === "w_hundred" ? 190 : 210);
+      const clampPct = (x) => Math.max(0, Math.min(100, ((x - axisMin) / (axisMax - axisMin)) * 100));
+      const pLow = clampPct(low);
+      const pHigh = clampPct(high);
+      const pMid = clampPct(total);
+
+      $("rangeFill").style.left = `${pLow}%`;
+      $("rangeFill").style.width = `${Math.max(4, pHigh - pLow)}%`;
+      $("rangeDot").style.left = `${pMid}%`;
+      $("axisMin").textContent = axisMin;
+      $("axisMid").textContent = `Avg ${comp.base_avg.toFixed(0)}`;
+      $("axisMax").textContent = axisMax;
+
+      const isIntl = comp.category === "international";
+      $("breakdownGrid").innerHTML = `
+        <div class="mini-card">
+          <div class="mini-label">${isIntl ? "Recent 1-Year Average" : "Recent League Average"}</div>
+          <div class="mini-val">${comp.base_avg.toFixed(1)} runs</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">${isIntl ? "Scoring Rate & Trend" : `${bat} Batting`}</div>
+          <div class="mini-val ${m.rpo_adj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(m.rpo_adj)}</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">${isIntl ? "Team Strength Gap" : `${bowl} Bowling`}</div>
+          <div class="mini-val ${m.elo_adj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(m.elo_adj)}</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">${vName ? "Venue Effect" : "Extra / Collapse Adj"}</div>
+          <div class="mini-val ${(vName ? vAdj : m.extra_adj) >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(vName ? vAdj : m.extra_adj)}</div>
+        </div>
+      `;
+      $("breakdownNote").textContent = vName
+        ? `Matched venue: ${vName} (${vObj ? vObj.matches : 0} past games).`
+        : "No specific venue selected — using the overall scoring average.";
+    }
+
+    $("batSelect").addEventListener("change", updatePrediction);
+    $("bowlSelect").addEventListener("change", updatePrediction);
+    $("venueSelect").addEventListener("change", updatePrediction);
+    $("pitchSelect").addEventListener("change", updatePrediction);
+
+    $("swapBtn").addEventListener("click", () => {
+      const a = $("batSelect").value;
+      const b = $("bowlSelect").value;
+      $("batSelect").value = b;
+      $("bowlSelect").value = a;
+      updatePrediction();
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
+      const comp = DATA.competitions[currentId];
+      const text = [
+        `${comp.full_label}`,
+        `${$("batSelect").value} (bat 1st) vs ${$("bowlSelect").value}`,
+        `Predicted Total: ${$("heroTotal").textContent.trim()}`,
+        `Ballpark Range: ${$("heroRange").textContent.trim()}`,
+        `Venue: ${$("venueSelect").value || "Any / Unknown"}`,
+        `Pitch note: ${$("pitchSelect").value} (context only)`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyBtn").textContent = "Copied!";
+        setTimeout(() => ($("copyBtn").textContent = "Copy summary"), 1500);
+      } catch {
+        $("copyBtn").textContent = "Press Ctrl+C";
+      }
+    });
+
+    fetch("./data.json")
+      .then((r) => r.json())
+      .then((json) => {
+        DATA = json;
+        $("updatedAt").textContent = `Updated ${json.generated_at} · Auto-refreshed every 2 days`;
+        $("loading").style.display = "none";
+        $("content").style.display = "flex";
+        selectCompetition(json.order[0]);
+      })
+      .catch(() => {
+        $("loading").textContent = "Could not load data.json — make sure GitHub Pages is serving the /docs folder.";
+      });
+  </script>
+</body>
+</html>
