@@ -2,8 +2,8 @@ name: "Refresh Cricsheet Data"
 
 on:
   schedule:
-    # Runs every 2 days at 03:15 UTC
-    - cron: "15 3 */2 * *"
+    # Runs every 24 hours (daily) at 03:15 UTC
+    - cron: "15 3 * * *"
   workflow_dispatch:
 
 permissions:

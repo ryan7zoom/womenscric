@@ -1080,7 +1080,7 @@
       .then((r) => r.json())
       .then((json) => {
         DATA = json;
-        $("updatedAt").textContent = `Updated ${json.generated_at} · Auto-refreshed every 2 days`;
+        $("updatedAt").textContent = `Updated ${json.generated_at} · Auto-refreshed daily (24h)`;
         $("loading").style.display = "none";
         $("content").style.display = "flex";
         selectCompetition(json.order[0]);
