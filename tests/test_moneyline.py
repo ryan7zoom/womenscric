@@ -80,10 +80,12 @@ def test_build_all_moneylines_symmetry_and_metrics() -> None:
     assert payloads["t20i"]["metrics"]["p_vs_coin"] < 0.01
     assert payloads["t20i"]["home_bonus_elo"] == 15.0
     assert payloads["t20i"]["cross_fmt_weight"] == 0.15
+    assert payloads["t20i"]["glicko_blend"] == 0.50
     assert payloads["t20i"]["metrics"]["auc"] > 0.78
     assert len(payloads["t20i"]["venue_home"]) > 40
-    assert payloads["odi"]["metrics"]["auc"] > 0.805
+    assert payloads["odi"]["metrics"]["auc"] > 0.81
     assert payloads["odi"]["home_bonus_elo"] == 35.0
     assert payloads["odi"]["cross_fmt_weight"] == 0.15
+    assert payloads["odi"]["glicko_blend"] == 0.50
     assert len(payloads["odi"]["venue_home"]) > 80
     assert payloads["wbbl"]["metrics"]["log_loss"] < payloads["wbbl"]["metrics"]["elo24_log_loss"]

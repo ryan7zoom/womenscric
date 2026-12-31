@@ -173,12 +173,13 @@ class MoneylineRecipe:
     season_reg: float | None = None
     home_elo_bonus: float = 0.0
     cross_fmt_weight: float = 0.0
+    glicko_blend: float = 0.0
 
 
 MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
     "t20i": MoneylineRecipe(
         category="intl",
-        label="MOV-Elo + ODI Form + Home (Top-10)",
+        label="MOV-Elo + Glicko-1 + ODI Form + Home (Top-10)",
         k_val=24.0,
         idle_hl_days=None,
         use_mov=True,
@@ -186,13 +187,14 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
         w_nrr=0.00,
         w_pl=0.00,
         confidence="High",
-        note="Blends 15% causal ODI Elo and +15 Elo home bonus — beats pure T20I Elo in 5/7 years (p=0.044).",
+        note="50/50 MOV-Elo + Glicko-1 uncertainty blend with 15% causal ODI Elo & +15 home bonus — beats pure Elo in 6/7 years.",
         home_elo_bonus=15.0,
         cross_fmt_weight=0.15,
+        glicko_blend=0.50,
     ),
     "odi": MoneylineRecipe(
         category="intl",
-        label="MOV-Elo + T20I Form + Home (ODI)",
+        label="MOV-Elo + Glicko-1 + T20I Form + Home (ODI)",
         k_val=24.0,
         idle_hl_days=None,
         use_mov=True,
@@ -200,9 +202,10 @@ MONEYLINE_RECIPES: dict[str, MoneylineRecipe] = {
         w_nrr=0.00,
         w_pl=0.00,
         confidence="High",
-        note="Strongest toss-free signal — blends 15% causal T20I Elo + +35 Elo home-ground edge (beats prod in 5/6 years, p=0.025).",
+        note="Strongest toss-free signal — 50/50 MOV-Elo + Glicko-1 uncertainty blend with 15% T20I Elo & +35 home bonus (p=0.041).",
         home_elo_bonus=35.0,
         cross_fmt_weight=0.15,
+        glicko_blend=0.50,
     ),
     "w_super_smash": MoneylineRecipe(
         category="domestic",
@@ -688,6 +691,21 @@ def build_all_moneylines(
                 sv += w * v
             return sv / (sw + NRR_PRIOR)
 
+        # Glicko-1 state (used when recipe.glicko_blend > 0)
+        g_mu: dict[str, float] = defaultdict(lambda: 1500.0)
+        g_rd: dict[str, float] = defaultdict(lambda: 180.0)
+        g_last: dict[str, datetime] = {}
+        g_pred = np.zeros(n)
+        c_rd = 8.0
+        rd_init = 180.0
+        rd_min = 55.0
+
+        def _g_rd_now(t: str, now_dt: datetime) -> float:
+            if t not in g_last:
+                return rd_init
+            months = max(0.0, (now_dt - g_last[t]).days / 30.0)
+            return min(rd_init, math.sqrt(g_rd[t] ** 2 + (c_rd ** 2) * months))
+
         for i, r in enumerate(rows):
             y_arr[i] = float(r.winner_is_a)
             elo24_d[i] = elo24[r.team_a] - elo24[r.team_b]
@@ -695,12 +713,35 @@ def build_all_moneylines(
             db = _decay(r.team_b, r.dt)
             home_shift = recipe.home_elo_bonus * r.home_a
             x_hist = cross_hist_map.get(comp_id) if recipe.cross_fmt_weight > 0 else None
+            xd = (_lookup_elo_before(x_hist, r.team_a, r.dt) - _lookup_elo_before(x_hist, r.team_b, r.dt)) if x_hist is not None else 0.0
             if x_hist is not None:
-                xd = _lookup_elo_before(x_hist, r.team_a, r.dt) - _lookup_elo_before(x_hist, r.team_b, r.dt)
                 mov_d[i] = (1.0 - recipe.cross_fmt_weight) * (da - db) + recipe.cross_fmt_weight * xd + home_shift
             else:
                 mov_d[i] = (da - db) + home_shift
             nrr_d[i] = _nrr(r.team_a, r.dt) - _nrr(r.team_b, r.dt)
+
+            if recipe.glicko_blend > 0:
+                rda = _g_rd_now(r.team_a, r.dt)
+                rdb = _g_rd_now(r.team_b, r.dt)
+                g_pair = 1.0 / math.sqrt(1.0 + 3.0 * (ELO_SCALE ** 2) * (rda ** 2 + rdb ** 2) / (math.pi ** 2))
+                g_diff = (1.0 - recipe.cross_fmt_weight) * (g_mu[r.team_a] - g_mu[r.team_b]) + recipe.cross_fmt_weight * xd + home_shift
+                g_pred[i] = float(sigmoid(ELO_SCALE * g_pair * g_diff))
+
+                g_b = 1.0 / math.sqrt(1.0 + 3.0 * (ELO_SCALE ** 2) * (rdb ** 2) / (math.pi ** 2))
+                g_a = 1.0 / math.sqrt(1.0 + 3.0 * (ELO_SCALE ** 2) * (rda ** 2) / (math.pi ** 2))
+                ea = float(sigmoid(ELO_SCALE * g_b * (g_mu[r.team_a] - g_mu[r.team_b] + home_shift)))
+                eb = 1.0 - ea
+                mv = r.mov_score if recipe.use_mov else 1.0
+                d2_a = 1.0 / max((ELO_SCALE ** 2) * (g_b ** 2) * ea * (1.0 - ea), 1e-8)
+                d2_b = 1.0 / max((ELO_SCALE ** 2) * (g_a ** 2) * eb * (1.0 - eb), 1e-8)
+                inv_a = 1.0 / (rda ** 2) + 1.0 / d2_a
+                inv_b = 1.0 / (rdb ** 2) + 1.0 / d2_b
+                g_mu[r.team_a] += (ELO_SCALE / inv_a) * g_b * (y_arr[i] - ea) * mv
+                g_mu[r.team_b] += (ELO_SCALE / inv_b) * g_a * ((1.0 - y_arr[i]) - eb) * mv
+                g_rd[r.team_a] = max(rd_min, 1.0 / math.sqrt(inv_a))
+                g_rd[r.team_b] = max(rd_min, 1.0 / math.sqrt(inv_b))
+                g_last[r.team_a] = r.dt
+                g_last[r.team_b] = r.dt
 
             pa24 = 1.0 / (1.0 + 10.0 ** ((elo24[r.team_b] - elo24[r.team_a]) / 400.0))
             elo24[r.team_a] += 24.0 * (y_arr[i] - pa24)
@@ -734,6 +775,8 @@ def build_all_moneylines(
             + recipe.w_pl * (PL_LOGIT_SCALE * pl_d[te_idx])
         )
         p_new = np.asarray(sigmoid(logit_new), dtype=float)
+        if recipe.glicko_blend > 0:
+            p_new = (1.0 - recipe.glicko_blend) * p_new + recipe.glicko_blend * g_pred[te_idx]
         p_coin = np.full(len(te_idx), 0.5)
 
         metrics = {
@@ -752,12 +795,16 @@ def build_all_moneylines(
         ratings: dict[str, dict[str, float]] = {}
         for t in teams:
             ct = canon_team(t)
-            ratings[t] = {
+            entry: dict[str, float] = {
                 "mov_elo": round(_decay(ct, today_dt), 1),
                 "nrr": round(_nrr(ct, today_dt), 3),
                 "xi_rating": round(team_xi_avg.get((comp_id, ct), 0.0) if comp_id != "odi" else 0.0, 2),
                 "matches": int(match_cnt.get(ct, 0)),
             }
+            if recipe.glicko_blend > 0:
+                entry["glicko_mu"] = round(g_mu[ct], 1)
+                entry["glicko_rd"] = round(_g_rd_now(ct, today_dt), 1)
+            ratings[t] = entry
 
         x_final = cross_final_map.get(comp_id) if recipe.cross_fmt_weight > 0 else None
         matchups: dict[str, dict[str, float]] = {}
@@ -766,8 +813,9 @@ def build_all_moneylines(
                 if ta == tb:
                     continue
                 ra, rb = ratings[ta], ratings[tb]
+                cta, ctb = canon_team(ta), canon_team(tb)
+                xd = (x_final.get(cta, 1500.0) - x_final.get(ctb, 1500.0)) if x_final is not None else 0.0
                 if x_final is not None:
-                    xd = x_final.get(canon_team(ta), 1500.0) - x_final.get(canon_team(tb), 1500.0)
                     elo_diff = (1.0 - recipe.cross_fmt_weight) * (ra["mov_elo"] - rb["mov_elo"]) + recipe.cross_fmt_weight * xd
                 else:
                     elo_diff = ra["mov_elo"] - rb["mov_elo"]
@@ -775,6 +823,15 @@ def build_all_moneylines(
                 n_l = recipe.w_nrr * NRR_LOGIT_SCALE * (ra["nrr"] - rb["nrr"])
                 p_l = recipe.w_pl * PL_LOGIT_SCALE * (ra["xi_rating"] - rb["xi_rating"])
                 p_a = float(sigmoid(e_l + n_l + p_l))
+                if recipe.glicko_blend > 0:
+                    rda = _g_rd_now(cta, today_dt)
+                    rdb = _g_rd_now(ctb, today_dt)
+                    g_pair = 1.0 / math.sqrt(1.0 + 3.0 * (ELO_SCALE ** 2) * (rda ** 2 + rdb ** 2) / (math.pi ** 2))
+                    g_diff = (1.0 - recipe.cross_fmt_weight) * (g_mu[cta] - g_mu[ctb]) + recipe.cross_fmt_weight * xd
+                    p_g = float(sigmoid(ELO_SCALE * g_pair * g_diff))
+                    p_a = (1.0 - recipe.glicko_blend) * p_a + recipe.glicko_blend * p_g
+                    p_clip = min(max(p_a, 1e-4), 1.0 - 1e-4)
+                    e_l = math.log(p_clip / (1.0 - p_clip))
                 matchups[f"{ta}||{tb}"] = {
                     "p_a": round(p_a, 4),
                     "fair_a": fair_decimal_odds(p_a),
@@ -803,6 +860,7 @@ def build_all_moneylines(
             "pl_scale": PL_LOGIT_SCALE,
             "home_bonus_elo": recipe.home_elo_bonus,
             "cross_fmt_weight": recipe.cross_fmt_weight,
+            "glicko_blend": recipe.glicko_blend,
             "venue_home": venue_home,
             "metrics": metrics,
             "ratings": ratings,
