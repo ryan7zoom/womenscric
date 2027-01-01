@@ -638,6 +638,99 @@ def _build_squads_and_ratings(
     return (squads_by_comp,)
 
 
+def _innings_score_str(inn: dict[str, Any]) -> str:
+    runs = 0
+    wkts = 0
+    for ov in inn.get("overs", []):
+        for dl in ov.get("deliveries", []):
+            runs += int((dl.get("runs") or {}).get("total", 0))
+            wkts += len(dl.get("wickets") or [])
+    return f"{runs}/{wkts}"
+
+
+def _build_match_history(
+    raw_dir: Path,
+    zips: list[str],
+    comp_teams: dict[str, list[str]],
+    today_dt: datetime,
+    h2h_days: int = 730,
+) -> tuple[dict[str, dict[str, list[dict[str, Any]]]], dict[str, dict[str, list[dict[str, Any]]]]]:
+    """Extract per-team last 5 matches and recent (<=2y) head-to-head games per competition."""
+    cutoff_iso = (today_dt - timedelta(days=h2h_days)).strftime("%Y-%m-%d")
+    by_comp_matches: dict[str, list[dict[str, Any]]] = defaultdict(list)
+
+    for zn in zips:
+        zp = raw_dir / zn
+        if not zp.exists():
+            continue
+        sid = zp.stem
+        comp_id = "t20i" if sid == "w_t20i" else ("odi" if sid == "w_odi" else sid)
+        allowed = set(comp_teams.get(comp_id, []))
+        if not allowed:
+            continue
+        with zipfile.ZipFile(zp, "r") as zf:
+            for name in sorted(zf.namelist()):
+                if not name.endswith(".json"):
+                    continue
+                d = json.load(zf.open(name))
+                info = d.get("info", {})
+                dates = info.get("dates", [])
+                teams = info.get("teams", [])
+                inns = d.get("innings", [])
+                if not dates or len(teams) != 2 or not inns:
+                    continue
+                t_a, t_b = str(teams[0]), str(teams[1])
+                if t_a not in allowed or t_b not in allowed:
+                    continue
+                d_str = str(dates[0])
+                outcome = info.get("outcome") or {}
+                winner = str(outcome.get("winner") or "")
+                result_code = str(outcome.get("result") or "")
+                if not winner and result_code not in ("tie", "no result"):
+                    continue
+                t1 = str(inns[0].get("team") or t_a)
+                s1 = _innings_score_str(inns[0])
+                t2 = str(inns[1].get("team")) if len(inns) >= 2 else (t_b if t1 == t_a else t_a)
+                s2 = _innings_score_str(inns[1]) if len(inns) >= 2 else ""
+                is_dls = bool(outcome.get("method"))
+                entry: dict[str, Any] = {
+                    "date": d_str,
+                    "t1": t1,
+                    "s1": s1,
+                    "t2": t2,
+                    "s2": s2,
+                    "win": winner if winner else ("tie" if result_code == "tie" else "nr"),
+                    "venue": str(info.get("venue") or ""),
+                }
+                if is_dls:
+                    entry["dls"] = True
+                by_comp_matches[comp_id].append(entry)
+
+    last5_by_comp: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    h2h_by_comp: dict[str, dict[str, list[dict[str, Any]]]] = {}
+
+    for comp_id, matches in by_comp_matches.items():
+        # Most recent first
+        matches.sort(key=lambda m: m["date"], reverse=True)
+        t_map: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        h_map: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for m in matches:
+            t1, t2 = m["t1"], m["t2"]
+            if len(t_map[t1]) < 5:
+                t_map[t1].append(m)
+            if len(t_map[t2]) < 5:
+                t_map[t2].append(m)
+            if m["date"] >= cutoff_iso:
+                k = f"{min(t1, t2)}||{max(t1, t2)}"
+                if len(h_map[k]) < 5:
+                    h_map[k].append(m)
+        last5_by_comp[comp_id] = dict(t_map)
+        h2h_by_comp[comp_id] = dict(h_map)
+
+    return last5_by_comp, h2h_by_comp
+
+
+
 def main() -> None:
     cfg = load_config()
     scope = TeamScopeConfig.from_config(cfg)
@@ -675,6 +768,12 @@ def main() -> None:
 
     # Build strictly causal, toss-free Moneyline predictions across all 8 competitions
     comp_teams = {cid: comp["teams"] for cid, comp in competitions.items()}
+    all_zips = t20_zips + ["w_odi.zip"]
+    last5_by_comp, h2h_by_comp = _build_match_history(raw_dir, all_zips, comp_teams, today_dt, h2h_days=730)
+    for cid, comp in competitions.items():
+        comp["team_last5"] = last5_by_comp.get(cid, {})
+        comp["h2h"] = h2h_by_comp.get(cid, {})
+
     ml_payloads, player_net_imp = build_all_moneylines(raw_dir, comp_teams, today_dt)
     for cid, comp in competitions.items():
         if cid in ml_payloads:

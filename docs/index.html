@@ -3,48 +3,53 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Women's Cricket 1st-Innings Predictor</title>
+  <title>Women's Cricket Predictor</title>
+  <meta name="description" content="Simple pre-match predictions, win probabilities, recent form, and head-to-head stats for women's international and franchise cricket." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f3f5fa;
+      --bg: #f4f6fb;
       --surface: #ffffff;
-      --surface-2: #edf1f9;
-      --surface-3: #e3e9f6;
+      --surface-2: #eef2f8;
+      --surface-3: #e2e8f4;
       --primary: #1a56db;
-      --primary-container: #dbe7ff;
-      --on-primary-container: #0b2d7a;
-      --text: #161b26;
-      --muted: #5a6478;
-      --border: #dfe5f1;
-      --positive: #0f766e;
-      --positive-bg: #dcf7f3;
-      --negative: #b42318;
-      --negative-bg: #fee4e2;
-      --shadow: 0 2px 10px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.04);
-      --radius-lg: 24px;
-      --radius-md: 16px;
-      --radius-pill: 999px;
+      --primary-soft: #e6efff;
+      --primary-ink: #0e358a;
+      --text: #151b26;
+      --muted: #5c667a;
+      --border: #dfe5f0;
+      --win: #0f766e;
+      --win-bg: #dcf7f3;
+      --loss: #b42318;
+      --loss-bg: #fee4e2;
+      --tie: #6b4e00;
+      --tie-bg: #fef3c7;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 20px;
+      --radius-md: 14px;
+      --pill: 999px;
     }
 
     [data-theme="dark"] {
-      --bg: #0f141e;
-      --surface: #18202f;
-      --surface-2: #212c40;
-      --surface-3: #2a3750;
+      --bg: #0e131d;
+      --surface: #171f2e;
+      --surface-2: #202a3d;
+      --surface-3: #2a364e;
       --primary: #8ab4ff;
-      --primary-container: #1f3a6e;
-      --on-primary-container: #dce8ff;
-      --text: #edf1f7;
-      --muted: #9aa7bd;
-      --border: #2c3850;
-      --positive: #5eead4;
-      --positive-bg: #133834;
-      --negative: #fda29b;
-      --negative-bg: #441c1a;
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      --primary-soft: #1d3460;
+      --primary-ink: #dce8ff;
+      --text: #edf1f8;
+      --muted: #98a6bd;
+      --border: #2a364d;
+      --win: #5eead4;
+      --win-bg: #133834;
+      --loss: #fda29b;
+      --loss-bg: #441c1a;
+      --tie: #fcd34d;
+      --tie-bg: #3b2f10;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
     }
 
     * { box-sizing: border-box; }
@@ -55,380 +60,128 @@
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
     }
 
     .app {
       max-width: 780px;
       margin: 0 auto;
-      padding: 18px 14px 48px;
+      padding: 18px 14px 52px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Top App Bar Card */
+    /* Header */
     .topbar {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      padding: 4px 2px;
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
-    .brand .subtitle {
+    .subtitle {
       font-size: 0.78rem;
       color: var(--muted);
+      margin-top: 2px;
     }
-    .icon-btn {
+
+    /* Buttons */
+    .btn {
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
-      border-radius: var(--radius-pill);
-      padding: 8px 13px;
+      border-radius: var(--pill);
+      padding: 8px 14px;
+      font-family: inherit;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background 0.15s ease, transform 0.1s ease;
     }
-    .icon-btn:hover { background: var(--surface-3); }
-    .icon-btn:active { transform: scale(0.97); }
-
-    /* Chip Row Card */
-    .chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: 0.74rem;
     }
-    .chip {
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-primary { color: #0c1830; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--primary); }
+
+    /* Surfaces */
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: var(--radius-pill);
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      transition: all 0.15s ease;
-    }
-    .chip:hover { background: var(--surface-2); }
-    .chip.active {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      border-color: transparent;
-      box-shadow: 0 2px 8px rgba(26, 86, 219, 0.18);
-    }
-
-    /* Rounded Collapsible Cards */
-    details.card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius);
+      padding: 18px 20px;
       box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      overflow: hidden;
     }
-    details.card > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 16px 20px;
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-weight: 700;
-      font-size: 0.96rem;
-      user-select: none;
-    }
-    details.card > summary::-webkit-details-marker { display: none; }
-    details.card > summary .sum-left {
-      display: flex;
-      align-items: center;
       gap: 10px;
+      margin-bottom: 14px;
     }
-    details.card > summary .badge {
+    .card-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .badge {
       font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted);
       background: var(--surface-2);
       padding: 4px 10px;
-      border-radius: var(--radius-pill);
+      border-radius: var(--pill);
+      white-space: nowrap;
     }
-    .chev {
-      width: 28px;
-      height: 28px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      display: grid;
-      place-items: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      transition: transform 0.2s ease;
-      flex-shrink: 0;
-    }
-    details.card[open] > summary .chev { transform: rotate(180deg); }
-    .card-body {
-      padding: 0 20px 20px;
-    }
+    .badge.win { background: var(--win-bg); color: var(--win); }
+    .badge.loss { background: var(--loss-bg); color: var(--loss); }
+    .badge.tie { background: var(--tie-bg); color: var(--tie); }
+    .badge.accent { background: var(--primary-soft); color: var(--primary-ink); }
 
-    /* Hero Projection Card */
-    .hero-score-box {
-      background: linear-gradient(135deg, var(--primary-container), var(--surface-2));
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .hero-top {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .match-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--on-primary-container);
-      margin-bottom: 4px;
-    }
-    .big-total {
-      font-size: 2.75rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: var(--on-primary-container);
-    }
-    .big-total span {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-left: 4px;
-      opacity: 0.8;
-    }
-    .range-pill {
-      background: var(--surface);
-      color: var(--text);
-      border-radius: var(--radius-pill);
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .range-bar {
-      position: relative;
-      height: 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.55);
-      overflow: hidden;
-    }
-    [data-theme="dark"] .range-bar { background: rgba(0, 0, 0, 0.35); }
-    .range-fill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-radius: var(--radius-pill);
-      background: var(--primary);
-      opacity: 0.38;
-    }
-    .range-dot {
-      position: absolute;
-      top: -2px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--primary);
-      border: 2px solid #fff;
-      transform: translateX(-50%);
-    }
-    .range-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 4px;
-      font-weight: 600;
-    }
-    .hero-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .primary-btn {
-      border: none;
-      background: var(--primary);
-      color: #fff;
-      border-radius: var(--radius-pill);
-      padding: 9px 16px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    [data-theme="dark"] .primary-btn { color: #0c1830; }
-    .primary-btn:hover { filter: brightness(1.06); }
-    .tiny-note {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    /* Moneyline Card */
-    .ml-box {
-      background: linear-gradient(135deg, var(--surface-2), var(--primary-container));
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-    .ml-teams {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 520px) {
-      .ml-teams { grid-template-columns: 1fr; }
-    }
-    .ml-team-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .ml-team-card.fav {
-      border-color: var(--primary);
-      box-shadow: 0 2px 10px rgba(26, 86, 219, 0.14);
-    }
-    .ml-team-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .ml-prob {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
-    .ml-team-card.fav .ml-prob { color: var(--primary); }
-    .ml-odds {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .ml-split-bar {
-      height: 12px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-3);
-      overflow: hidden;
-      display: flex;
-    }
-    .ml-bar-a {
-      background: var(--primary);
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-    .ml-bar-b {
-      background: var(--positive);
-      opacity: 0.55;
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-    .ml-edge-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-    }
-    .ou-inputs-row {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr 1fr;
-      gap: 8px;
-      align-items: end;
-    }
-    @media (max-width: 560px) {
-      .ml-edge-row { grid-template-columns: 1fr 1fr; }
-      .ml-edge-row .ml-edge-out { grid-column: 1 / -1; }
-      .ou-inputs-row { grid-template-columns: 1fr 1fr; }
-      .ou-inputs-row .field:first-child { grid-column: 1 / -1; }
-    }
-    input[type="number"] {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      outline: none;
-    }
-    input[type="number"]:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-container);
-    }
-    .conf-badge {
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      background: var(--positive-bg);
-      color: var(--positive);
-    }
-    .conf-badge.low {
-      background: var(--negative-bg);
-      color: var(--negative);
-    }
-    .conf-badge.mod {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-    }
-
-    /* Form Grid */
+    /* Form */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 540px) {
       .form-grid { grid-template-columns: 1fr; }
     }
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
+      position: relative;
     }
     .field.full { grid-column: 1 / -1; }
     label {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.02em;
     }
-    select {
+    select,
+    input[type="text"],
+    input[type="number"] {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -437,107 +190,457 @@
       font-size: 0.9rem;
       font-weight: 600;
       outline: none;
-      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    select:focus {
+    select { cursor: pointer; }
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-container);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
     }
-    .swap-row {
-      display: flex;
-      justify-content: space-between;
+    input::placeholder { color: var(--muted); font-weight: 500; opacity: 0.85; }
+
+    /* Searchable Venue Combobox */
+    .venue-wrap {
+      position: relative;
+    }
+    .venue-input {
+      padding-right: 36px !important;
+    }
+    .venue-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: var(--pill);
+      background: var(--surface-3);
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
       align-items: center;
-      margin-top: 12px;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .venue-clear.show { display: flex; }
+    .venue-clear:hover { color: var(--text); }
+    .venue-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 5px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      padding: 4px;
+    }
+    .venue-dropdown.open { display: block; }
+    .venue-opt {
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .venue-opt:hover,
+    .venue-opt.active {
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+    }
+    .venue-opt-name {
+      font-weight: 600;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .venue-opt-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .venue-opt.active .venue-opt-meta,
+    .venue-opt:hover .venue-opt-meta { color: var(--primary-ink); opacity: 0.85; }
+    .venue-empty {
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    /* Mini Stat Cards */
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .setup-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    @media (max-width: 560px) {
-      .mini-grid { grid-template-columns: 1fr; }
+    .muted-note {
+      font-size: 0.76rem;
+      color: var(--muted);
     }
-    .mini-card {
-      background: var(--surface-2);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
+
+    /* Projection Hero Card */
+    .proj-card {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .proj-left {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .mini-label {
-      font-size: 0.74rem;
+    .proj-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .proj-match {
+      font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
     }
-    .mini-val {
-      font-size: 1.15rem;
+    .proj-number {
+      font-size: 2.9rem;
       font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--primary-ink);
     }
-    .val-pos { color: var(--positive); }
-    .val-neg { color: var(--negative); }
-
-    /* List Cards (Rankings & Recent Matches) */
-    .list {
+    .proj-number span {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-left: 5px;
+      opacity: 0.78;
+    }
+    .proj-right {
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
     }
-    .list-row {
+    @media (max-width: 520px) {
+      .proj-right { align-items: flex-start; }
+    }
+    .range-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: right;
+    }
+    @media (max-width: 520px) {
+      .range-box { text-align: left; }
+    }
+    .range-box-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .range-box-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    /* Moneyline */
+    .ml-teams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .ml-teams { grid-template-columns: 1fr; }
+    }
+    .ml-team {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ml-team.fav {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .ml-team-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .ml-prob {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .ml-team.fav .ml-prob { color: var(--primary); }
+    .ml-odds {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .split-bar {
+      height: 8px;
+      border-radius: var(--pill);
+      background: var(--surface-3);
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0;
+    }
+    .split-a { background: var(--primary); height: 100%; transition: width 0.25s ease; }
+    .split-b { background: var(--win); opacity: 0.65; height: 100%; transition: width 0.25s ease; }
+    .odds-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 560px) {
+      .odds-row { grid-template-columns: 1fr 1fr; }
+      .odds-row .edge-pill { grid-column: 1 / -1; text-align: center; }
+    }
+    .edge-pill {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .edge-pill.pos { background: var(--win-bg); color: var(--win); border-color: transparent; }
+    .edge-pill.neg { background: var(--loss-bg); color: var(--loss); border-color: transparent; }
+
+    /* Collapsible Cards (O/U and Optional Squad) */
+    details.card {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    details.card > summary::-webkit-details-marker { display: none; }
+    .sum-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chev {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--pill);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details.card[open] > summary .chev { transform: rotate(180deg); }
+    .details-body {
+      padding: 0 20px 18px;
+    }
+
+    /* Simplified O/U */
+    .ou-line-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ou-line-row .field {
+      width: 170px;
+      flex: 0 0 auto;
+    }
+    @media (max-width: 480px) {
+      .ou-line-row .field { width: 100%; flex: 1 1 100%; }
+    }
+    .ou-opt-odds {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Match History (H2H + Last 5) */
+    .h2h-list,
+    .form-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .match-row {
       background: var(--surface-2);
       border-radius: var(--radius-md);
-      padding: 11px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .row-main {
+    .match-main {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      min-width: 0;
     }
-    .row-title {
-      font-size: 0.88rem;
+    .match-scores {
+      font-size: 0.85rem;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
     }
-    .row-sub {
+    .match-scores .dim {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .match-meta {
       font-size: 0.74rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .pill {
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.76rem;
-      font-weight: 700;
+    .match-result {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .res-pill {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--pill);
       background: var(--surface);
-      border: 1px solid var(--border);
+      color: var(--muted);
       white-space: nowrap;
     }
+    .res-pill.w { background: var(--win-bg); color: var(--win); }
+    .res-pill.l { background: var(--loss-bg); color: var(--loss); }
+    .res-pill.t { background: var(--tie-bg); color: var(--tie); }
+
+    .last5-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .last5-grid { grid-template-columns: 1fr; }
+    }
+    .last5-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .last5-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .last5-head h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .form-dots {
+      display: flex;
+      gap: 3px;
+    }
+    .form-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .form-dot.w { background: var(--win-bg); color: var(--win); }
+    .form-dot.l { background: var(--loss-bg); color: var(--loss); }
+    .form-dot.t { background: var(--tie-bg); color: var(--tie); }
+    .empty-state {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Optional Squad Editor */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-label input { width: 15px; height: 15px; accent-color: var(--primary); }
     .squad-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 12px;
     }
     @media (max-width: 620px) {
       .squad-grid { grid-template-columns: 1fr; }
     }
     .squad-panel {
       background: var(--surface-2);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: var(--radius-md);
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -547,35 +650,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-    }
-    .squad-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-    }
-    .squad-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .mini-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: var(--radius-pill);
-      padding: 4px 9px;
-      font-size: 0.71rem;
+      font-size: 0.83rem;
       font-weight: 700;
-      cursor: pointer;
     }
-    .mini-btn:hover { background: var(--surface-3); }
+    .squad-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .player-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 310px;
+      gap: 4px;
+      max-height: 260px;
       overflow-y: auto;
-      padding-right: 2px;
     }
     .player-row {
       display: flex;
@@ -584,71 +668,22 @@
       gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 10px;
+      padding: 6px 9px;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
-    .player-row:hover { background: var(--surface-3); }
-    .player-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .player-left input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .player-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tag {
-      font-size: 0.69rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .tag.pos { background: var(--positive-bg); color: var(--positive); }
-    .tag.neg { background: var(--negative-bg); color: var(--negative); }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--surface-2);
-      border-radius: 14px;
-      padding: 10px 13px;
-    }
-    .toggle-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .toggle-label input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-    }
+    .player-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .player-left input { width: 15px; height: 15px; accent-color: var(--primary); flex-shrink: 0; }
+    .player-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .loading {
       text-align: center;
-      padding: 36px 20px;
+      padding: 40px 20px;
       background: var(--surface);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
       color: var(--muted);
       font-weight: 600;
     }
@@ -659,279 +694,231 @@
     <header class="topbar">
       <div class="brand">
         <h1>Women's Cricket Predictor</h1>
-        <div class="subtitle" id="updatedAt">Loading latest match data…</div>
+        <div class="subtitle" id="updatedAt">Loading match data…</div>
       </div>
-      <button class="icon-btn" id="themeBtn" type="button">Dark mode</button>
+      <button class="btn" id="themeBtn" type="button">Dark mode</button>
     </header>
 
-    <div id="loading" class="loading">Loading precomputed match tables…</div>
+    <div id="loading" class="loading">Loading match data…</div>
 
     <main id="content" style="display:none; flex-direction:column; gap:14px;">
-      <!-- Tournament / Format Selector (Collapsible Card) -->
-      <details class="card" open>
-        <summary>
-          <span class="sum-left">Choose Tournament or Format</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="chips-wrap" id="compChips"></div>
-          <div class="tiny-note" id="compNote" style="margin-top:10px;"></div>
-        </div>
-      </details>
-
-      <!-- Match Setup (Collapsible Card) -->
-      <details class="card" open>
-        <summary>
-          <span class="sum-left">Match Setup</span>
-          <span class="badge" id="setupBadge">—</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="form-grid">
-            <div class="field">
-              <label for="batSelect">Batting 1st</label>
-              <select id="batSelect"></select>
-            </div>
-            <div class="field">
-              <label for="bowlSelect">Bowling 1st</label>
-              <select id="bowlSelect"></select>
-            </div>
-            <div class="field">
-              <label for="venueSelect">Venue (optional)</label>
-              <select id="venueSelect"></select>
-            </div>
-            <div class="field">
-              <label for="pitchSelect">Pitch note (context only)</label>
-              <select id="pitchSelect">
-                <option value="balanced">Balanced</option>
-                <option value="slow">Slow / Grippy</option>
-                <option value="flat">Flat / High-scoring</option>
-              </select>
+      <!-- Match Setup -->
+      <section class="card">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="compSelect">Tournament / Format</label>
+            <select id="compSelect"></select>
+          </div>
+          <div class="field">
+            <label for="batSelect">Batting 1st</label>
+            <select id="batSelect"></select>
+          </div>
+          <div class="field">
+            <label for="bowlSelect">Bowling 1st</label>
+            <select id="bowlSelect"></select>
+          </div>
+          <div class="field full">
+            <label for="venueSearch">Venue / Stadium (optional)</label>
+            <div class="venue-wrap" id="venueWrap">
+              <input
+                type="text"
+                id="venueSearch"
+                class="venue-input"
+                placeholder="Search venue or stadium…"
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="venueDropdown"
+              />
+              <button type="button" class="venue-clear" id="venueClearBtn" aria-label="Clear venue">×</button>
+              <div class="venue-dropdown" id="venueDropdown" role="listbox"></div>
             </div>
           </div>
-          <div class="swap-row">
-            <button class="icon-btn" id="swapBtn" type="button">⇄ Swap batting &amp; bowling</button>
-            <span class="tiny-note">Updates instantly — no GitHub run needed.</span>
+        </div>
+        <div class="setup-footer">
+          <button class="btn btn-sm" id="swapBtn" type="button">⇄ Swap teams</button>
+          <span class="muted-note" id="venueNote">Any / Unknown venue</span>
+        </div>
+      </section>
+
+      <!-- 1st-Innings Projection -->
+      <section class="card proj-card">
+        <div class="proj-left">
+          <div class="proj-label">1st-Innings Projection</div>
+          <div class="proj-match" id="heroMatch">—</div>
+          <div class="proj-number" id="heroTotal">—<span>runs</span></div>
+        </div>
+        <div class="proj-right">
+          <div class="range-box">
+            <div class="range-box-label">Expected Range</div>
+            <div class="range-box-val" id="heroRange">—</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="copyBtn" type="button">Copy summary</button>
+        </div>
+      </section>
+
+      <!-- Pre-Match Moneyline -->
+      <section class="card" id="mlCard">
+        <div class="card-header">
+          <h2 class="card-title">Pre-Match Moneyline</h2>
+          <span class="badge accent" id="mlBadge">No toss needed</span>
+        </div>
+        <div class="ml-teams">
+          <div class="ml-team" id="mlCardA">
+            <div class="ml-team-top">
+              <span id="mlNameA">—</span>
+              <span class="badge" id="mlTagA"></span>
+            </div>
+            <div class="ml-prob" id="mlProbA">—</div>
+            <div class="ml-odds" id="mlOddsA">Fair odds: —</div>
+          </div>
+          <div class="ml-team" id="mlCardB">
+            <div class="ml-team-top">
+              <span id="mlNameB">—</span>
+              <span class="badge" id="mlTagB"></span>
+            </div>
+            <div class="ml-prob" id="mlProbB">—</div>
+            <div class="ml-odds" id="mlOddsB">Fair odds: —</div>
           </div>
         </div>
-      </details>
+        <div class="split-bar">
+          <div class="split-a" id="mlBarA" style="width:50%;"></div>
+          <div class="split-b" id="mlBarB" style="width:50%;"></div>
+        </div>
+        <div class="odds-row">
+          <div class="field">
+            <label for="bookOddsA" id="bookLabelA">Bookie odds (Team A)</label>
+            <input type="number" id="bookOddsA" step="0.01" min="1.01" placeholder="Optional, e.g. 1.80" />
+          </div>
+          <div class="field">
+            <label for="bookOddsB" id="bookLabelB">Bookie odds (Team B)</label>
+            <input type="number" id="bookOddsB" step="0.01" min="1.01" placeholder="Optional, e.g. 2.10" />
+          </div>
+          <div class="edge-pill" id="mlEdgeResult">Optional edge check</div>
+        </div>
+      </section>
 
-      <!-- Pre-Match Moneyline (No Toss Needed) -->
-      <details class="card" id="mlCard" open>
+      <!-- Recent Head-to-Head -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Head-to-Head</h2>
+          <span class="badge" id="h2hBadge">Last 2 years</span>
+        </div>
+        <div class="h2h-list" id="h2hList"></div>
+      </section>
+
+      <!-- Last 5 Games for Both Teams -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Last 5 Games</h2>
+          <span class="badge" id="last5Badge">Recent form</span>
+        </div>
+        <div class="last5-grid">
+          <div class="last5-col">
+            <div class="last5-head">
+              <h3 id="last5TitleA">—</h3>
+              <div class="form-dots" id="formDotsA"></div>
+            </div>
+            <div class="form-list" id="last5ListA"></div>
+          </div>
+          <div class="last5-col">
+            <div class="last5-head">
+              <h3 id="last5TitleB">—</h3>
+              <div class="form-dots" id="formDotsB"></div>
+            </div>
+            <div class="form-list" id="last5ListB"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Simplified Over / Under Check (collapsed by default) -->
+      <details class="card" id="ouCard">
         <summary>
-          <span class="sum-left">Pre-Match Moneyline <span class="conf-badge" id="mlConfBadge">—</span></span>
-          <span class="badge" id="mlBadge">No toss needed</span>
-          <span class="chev">▼</span>
+          <span>Over / Under Check</span>
+          <span class="sum-right">
+            <span class="badge" id="ouBadge">—</span>
+            <span class="chev">▼</span>
+          </span>
         </summary>
-        <div class="card-body">
-          <div class="ml-box">
-            <div class="tiny-note" id="mlSubtitle" style="font-weight:600;">Toss-free win probability — place bets anytime before the match.</div>
-            <div class="ml-teams">
-              <div class="ml-team-card" id="mlCardA">
-                <div class="ml-team-name"><span id="mlNameA">—</span><span class="tag" id="mlTagA"></span></div>
-                <div class="ml-prob" id="mlProbA">—</div>
-                <div class="ml-odds" id="mlOddsA">Fair odds: —</div>
-              </div>
-              <div class="ml-team-card" id="mlCardB">
-                <div class="ml-team-name"><span id="mlNameB">—</span><span class="tag" id="mlTagB"></span></div>
-                <div class="ml-prob" id="mlProbB">—</div>
-                <div class="ml-odds" id="mlOddsB">Fair odds: —</div>
-              </div>
+        <div class="details-body">
+          <div class="ou-line-row">
+            <div class="field">
+              <label for="ouLineInput">1st-innings line</label>
+              <input type="number" id="ouLineInput" step="0.5" min="1" placeholder="e.g. 149.5" />
             </div>
-            <div class="ml-split-bar">
-              <div class="ml-bar-a" id="mlBarA" style="width:50%;"></div>
-              <div class="ml-bar-b" id="mlBarB" style="width:50%;"></div>
+            <button class="btn btn-sm" id="ouUseProjBtn" type="button">Reset to projection</button>
+          </div>
+          <div class="ml-teams">
+            <div class="ml-team" id="ouOverCard">
+              <div class="ml-team-top"><span id="ouOverTitle">Over —</span><span class="badge" id="ouOverTag"></span></div>
+              <div class="ml-prob" id="ouProbOver">—</div>
+              <div class="ml-odds" id="ouOddsFairOver">Fair: —</div>
             </div>
-            <div class="ml-edge-row">
+            <div class="ml-team" id="ouUnderCard">
+              <div class="ml-team-top"><span id="ouUnderTitle">Under —</span><span class="badge" id="ouUnderTag"></span></div>
+              <div class="ml-prob" id="ouProbUnder">—</div>
+              <div class="ml-odds" id="ouOddsFairUnder">Fair: —</div>
+            </div>
+          </div>
+          <div class="ou-opt-odds">
+            <div class="odds-row">
               <div class="field">
-                <label for="bookOddsA" id="bookLabelA">Bookie odds (Team A)</label>
-                <input type="number" id="bookOddsA" step="0.01" min="1.01" placeholder="e.g. 1.75" />
+                <label for="ouOddsOver">Bookie Over (optional)</label>
+                <input type="number" id="ouOddsOver" step="0.01" min="1.01" placeholder="e.g. 1.90" />
               </div>
               <div class="field">
-                <label for="bookOddsB" id="bookLabelB">Bookie odds (Team B)</label>
-                <input type="number" id="bookOddsB" step="0.01" min="1.01" placeholder="e.g. 2.15" />
+                <label for="ouOddsUnder">Bookie Under (optional)</label>
+                <input type="number" id="ouOddsUnder" step="0.01" min="1.01" placeholder="e.g. 1.90" />
               </div>
-              <div class="pill ml-edge-out" id="mlEdgeResult">Enter odds to check edge</div>
+              <div class="edge-pill" id="ouEdgeResult">Optional edge check</div>
             </div>
-            <div class="tiny-note" id="mlExplain">—</div>
           </div>
         </div>
       </details>
 
-      <!-- Squad / Playing XI Selector (Collapsible Card) -->
+      <!-- Optional Squad / Playing XI (collapsed by default) -->
       <details class="card" id="squadCard">
         <summary>
-          <span class="sum-left">Squad &amp; Playing XI (Optional)</span>
-          <span class="badge" id="xiBadge">Default last XI</span>
-          <span class="chev">▼</span>
+          <span>Playing XI Tweaks (optional)</span>
+          <span class="sum-right">
+            <span class="badge" id="xiBadge">Default last XI</span>
+            <span class="chev">▼</span>
+          </span>
         </summary>
-        <div class="card-body">
+        <div class="details-body">
           <div class="toggle-row">
             <label class="toggle-label">
               <input type="checkbox" id="useXiToggle" checked />
-              <span>Adjust total when players change from last XI</span>
+              <span>Adjust prediction when XI changes</span>
             </label>
-            <span class="tiny-note" id="xiAlphaNote">New / low-sample players stay neutral (0.0).</span>
+            <span class="muted-note">Low-sample players stay neutral (0.0)</span>
           </div>
           <div class="squad-grid">
             <div class="squad-panel">
               <div class="squad-head">
-                <span class="squad-title" id="batSquadTitle">Batting 1st Squad</span>
-                <span class="tag" id="batCount">0 / 0</span>
+                <span id="batSquadTitle">Batting 1st</span>
+                <span class="badge" id="batCount">0 / 0</span>
               </div>
               <div class="squad-actions">
-                <button class="mini-btn" type="button" id="batAllBtn">Select all</button>
-                <button class="mini-btn" type="button" id="batLastBtn">Last XI</button>
-                <button class="mini-btn" type="button" id="batClearBtn">Clear</button>
+                <button class="btn btn-sm" type="button" id="batLastBtn">Last XI</button>
+                <button class="btn btn-sm" type="button" id="batAllBtn">All</button>
+                <button class="btn btn-sm" type="button" id="batClearBtn">Clear</button>
               </div>
               <div class="player-list" id="batSquadList"></div>
             </div>
             <div class="squad-panel">
               <div class="squad-head">
-                <span class="squad-title" id="bowlSquadTitle">Bowling 1st Squad</span>
-                <span class="tag" id="bowlCount">0 / 0</span>
+                <span id="bowlSquadTitle">Bowling 1st</span>
+                <span class="badge" id="bowlCount">0 / 0</span>
               </div>
               <div class="squad-actions">
-                <button class="mini-btn" type="button" id="bowlAllBtn">Select all</button>
-                <button class="mini-btn" type="button" id="bowlLastBtn">Last XI</button>
-                <button class="mini-btn" type="button" id="bowlClearBtn">Clear</button>
+                <button class="btn btn-sm" type="button" id="bowlLastBtn">Last XI</button>
+                <button class="btn btn-sm" type="button" id="bowlAllBtn">All</button>
+                <button class="btn btn-sm" type="button" id="bowlClearBtn">Clear</button>
               </div>
               <div class="player-list" id="bowlSquadList"></div>
             </div>
           </div>
-        </div>
-      </details>
-
-      <!-- Projected 1st-Innings Total (Collapsible Card) -->
-      <details class="card" open>
-        <summary>
-          <span class="sum-left">1st-Innings Projection</span>
-          <span class="badge" id="projBadge">—</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="hero-score-box">
-            <div class="hero-top">
-              <div>
-                <div class="match-title" id="heroMatch">—</div>
-                <div class="big-total" id="heroTotal">—<span>runs</span></div>
-              </div>
-              <div class="range-pill" id="heroRange">—</div>
-            </div>
-            <div>
-              <div class="range-bar">
-                <div class="range-fill" id="rangeFill"></div>
-                <div class="range-dot" id="rangeDot"></div>
-              </div>
-              <div class="range-labels">
-                <span id="axisMin">—</span>
-                <span id="axisMid">Average</span>
-                <span id="axisMax">—</span>
-              </div>
-            </div>
-            <div class="hero-actions">
-              <button class="primary-btn" id="copyBtn" type="button">Copy summary</button>
-              <span class="tiny-note" id="pitchLabel">Pitch note: balanced (context only)</span>
-            </div>
-          </div>
-        </div>
-      </details>
-
-      <!-- Over/Under Line & Edge Checker (Collapsible Card) -->
-      <details class="card" id="ouCard">
-        <summary>
-          <span class="sum-left">Over/Under Line &amp; Edge Checker</span>
-          <span class="badge" id="ouBadge">Student-t df=5</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="ml-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div class="tiny-note" style="font-weight:600;">Heavy-tailed Student-t (df=5) probabilities calibrated for cricket collapse tails.</div>
-              <button class="mini-btn" id="ouUseProjBtn" type="button">Set to projection</button>
-            </div>
-            <div class="ou-inputs-row">
-              <div class="field">
-                <label for="ouLineInput">Total Line (1st Inn)</label>
-                <input type="number" id="ouLineInput" step="0.5" min="1" placeholder="e.g. 149.5" />
-              </div>
-              <div class="field">
-                <label for="ouOddsOver">Bookie odds (Over)</label>
-                <input type="number" id="ouOddsOver" step="0.01" min="1.01" placeholder="e.g. 1.90" />
-              </div>
-              <div class="field">
-                <label for="ouOddsUnder">Bookie odds (Under)</label>
-                <input type="number" id="ouOddsUnder" step="0.01" min="1.01" placeholder="e.g. 1.90" />
-              </div>
-            </div>
-            <div class="ml-teams">
-              <div class="ml-team-card" id="ouOverCard">
-                <div class="ml-team-name"><span id="ouOverTitle">Over —</span><span class="tag" id="ouOverTag"></span></div>
-                <div class="ml-prob" id="ouProbOver">—</div>
-                <div class="ml-odds" id="ouOddsFairOver">Fair: —</div>
-              </div>
-              <div class="ml-team-card" id="ouUnderCard">
-                <div class="ml-team-name"><span id="ouUnderTitle">Under —</span><span class="tag" id="ouUnderTag"></span></div>
-                <div class="ml-prob" id="ouProbUnder">—</div>
-                <div class="ml-odds" id="ouOddsFairUnder">Fair: —</div>
-              </div>
-            </div>
-            <div class="ml-split-bar">
-              <div class="ml-bar-a" id="ouBarOver" style="width:50%;"></div>
-              <div class="ml-bar-b" id="ouBarUnder" style="width:50%;"></div>
-            </div>
-            <div class="pill" id="ouEdgeResult" style="text-align:center;">Enter a line &amp; odds to check edge</div>
-            <div class="tiny-note" id="ouExplain">—</div>
-          </div>
-        </div>
-      </details>
-
-      <!-- Plain-English Breakdown (Collapsible Card) -->
-      <details class="card">
-        <summary>
-          <span class="sum-left">How This Number Was Built</span>
-          <span class="badge">Plain English</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="mini-grid" id="breakdownGrid"></div>
-          <div class="tiny-note" id="breakdownNote" style="margin-top:10px;"></div>
-        </div>
-      </details>
-
-      <!-- Accuracy Report Card (Collapsible Card) -->
-      <details class="card">
-        <summary>
-          <span class="sum-left">Past Accuracy Check</span>
-          <span class="badge" id="accBadge">—</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="mini-grid" id="accuracyGrid"></div>
-        </div>
-      </details>
-
-      <!-- Team Rankings (Collapsible Card) -->
-      <details class="card">
-        <summary>
-          <span class="sum-left">Team Strength &amp; Avg Totals</span>
-          <span class="badge" id="rankBadge">—</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="list" id="rankingList"></div>
-        </div>
-      </details>
-
-      <!-- Recent Matches (Collapsible Card) -->
-      <details class="card">
-        <summary>
-          <span class="sum-left">Recent Clean Matches</span>
-          <span class="badge" id="recentBadge">Last 12</span>
-          <span class="chev">▼</span>
-        </summary>
-        <div class="card-body">
-          <div class="list" id="recentList"></div>
         </div>
       </details>
     </main>
@@ -940,6 +927,16 @@
   <script>
     let DATA = null;
     let currentId = "t20i";
+    let selectedVenue = "";
+    let venueActiveIndex = -1;
+    let venueMatches = [];
+    let batSelected = new Set();
+    let bowlSelected = new Set();
+    let lastMl = { teamA: "", teamB: "", pA: 0.5, fairA: 2.0, fairB: 2.0 };
+    let lastProjTotal = 0;
+    let lastRangeText = "";
+    let lastOu = { line: null, pOver: 0.5, fairOver: 2.0, fairUnder: 2.0 };
+    let ouLineUserEdited = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -954,32 +951,145 @@
       $("themeBtn").textContent = next === "dark" ? "Light mode" : "Dark mode";
     });
 
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${parseInt(parts[2], 10)} ${m} ${parts[0]}`;
+    }
+
     function fmtSigned(v) {
       const n = Number(v || 0);
       return (n >= 0 ? "+" : "") + n.toFixed(1) + " runs";
     }
 
-    function renderChips() {
-      const wrap = $("compChips");
-      wrap.innerHTML = "";
+    function populateCompDropdown() {
+      const sel = $("compSelect");
+      sel.innerHTML = "";
       DATA.order.forEach((id) => {
         const comp = DATA.competitions[id];
         if (!comp) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (id === currentId ? " active" : "");
-        btn.textContent = comp.label;
-        btn.addEventListener("click", () => selectCompetition(id));
-        wrap.appendChild(btn);
+        sel.add(new Option(comp.full_label || comp.label, id));
       });
+      sel.value = currentId;
+    }
+
+    // ---- Searchable Venue Combobox ----
+    function scoreVenue(name, query) {
+      const nl = name.toLowerCase();
+      const ql = query.trim().toLowerCase();
+      if (!ql) return 1;
+      if (nl === ql) return 100;
+      if (nl.startsWith(ql)) return 90;
+      const words = nl.split(/[\s,.-]+/);
+      if (words.some((w) => w.startsWith(ql))) return 75;
+      if (nl.includes(ql)) return 60;
+
+      // Subsequence fuzzy match so typos/abbreviations still find the closest venue
+      let qi = 0;
+      let consecutive = 0;
+      let bestConsec = 0;
+      for (let i = 0; i < nl.length && qi < ql.length; i++) {
+        if (nl[i] === ql[qi]) {
+          qi++;
+          consecutive++;
+          if (consecutive > bestConsec) bestConsec = consecutive;
+        } else {
+          consecutive = 0;
+        }
+      }
+      if (qi === ql.length) return 30 + bestConsec * 3;
+      return 0;
+    }
+
+    function renderVenueDropdown(query) {
+      const comp = DATA.competitions[currentId];
+      const dd = $("venueDropdown");
+      const q = (query || "").trim();
+
+      const scored = comp.venues
+        .map((v) => ({ v, s: scoreVenue(v.name, q) }))
+        .filter((x) => x.s > 0)
+        .sort((a, b) => (b.s - a.s) || (b.v.matches - a.v.matches) || a.v.name.localeCompare(b.v.name))
+        .slice(0, 12);
+
+      venueMatches = [{ name: "", matches: 0, adj: 0, isAny: true }, ...scored.map((x) => x.v)];
+      if (q && scored.length > 0) {
+        venueActiveIndex = 1; // highlight best match while typing
+      } else {
+        venueActiveIndex = 0;
+      }
+
+      if (q && !scored.length) {
+        dd.innerHTML = `<div class="venue-empty">No matching venue for "${esc(q)}"</div>`;
+        dd.classList.add("open");
+        $("venueSearch").setAttribute("aria-expanded", "true");
+        return;
+      }
+
+      dd.innerHTML = venueMatches.map((v, idx) => {
+        const activeCls = idx === venueActiveIndex ? " active" : "";
+        if (v.isAny) {
+          return `<div class="venue-opt${activeCls}" role="option" data-idx="${idx}">
+            <span class="venue-opt-name">Any / Unknown venue</span>
+            <span class="venue-opt-meta">Use average</span>
+          </div>`;
+        }
+        const adjTxt = v.adj !== 0 ? `${v.adj > 0 ? "+" : ""}${v.adj} · ` : "";
+        return `<div class="venue-opt${activeCls}" role="option" data-idx="${idx}">
+          <span class="venue-opt-name">${esc(v.name)}</span>
+          <span class="venue-opt-meta">${adjTxt}${v.matches} games</span>
+        </div>`;
+      }).join("");
+
+      dd.querySelectorAll(".venue-opt").forEach((el) => {
+        el.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const i = parseInt(el.getAttribute("data-idx"), 10);
+          chooseVenue(venueMatches[i]);
+        });
+      });
+
+      dd.classList.add("open");
+      $("venueSearch").setAttribute("aria-expanded", "true");
+    }
+
+    function closeVenueDropdown() {
+      $("venueDropdown").classList.remove("open");
+      $("venueSearch").setAttribute("aria-expanded", "false");
+    }
+
+    function updateVenueClearBtn() {
+      const show = Boolean(selectedVenue || $("venueSearch").value.trim());
+      $("venueClearBtn").classList.toggle("show", show);
+    }
+
+    function chooseVenue(vObj) {
+      if (!vObj || vObj.isAny || !vObj.name) {
+        selectedVenue = "";
+        $("venueSearch").value = "";
+        $("venueNote").textContent = "Any / Unknown venue";
+      } else {
+        selectedVenue = vObj.name;
+        $("venueSearch").value = vObj.name;
+        const adjTxt = vObj.adj !== 0 ? ` (${vObj.adj > 0 ? "+" : ""}${vObj.adj} runs)` : "";
+        $("venueNote").textContent = `Venue: ${vObj.name}${adjTxt}`;
+      }
+      updateVenueClearBtn();
+      closeVenueDropdown();
+      updatePrediction();
     }
 
     function selectCompetition(id) {
       currentId = id;
-      renderChips();
+      $("compSelect").value = id;
       const comp = DATA.competitions[id];
-      $("compNote").textContent = comp.note;
-      $("setupBadge").textContent = comp.label;
 
       const bat = $("batSelect");
       const bowl = $("bowlSelect");
@@ -997,22 +1107,17 @@
         bowl.value = comp.teams[1];
       }
 
-      const venue = $("venueSelect");
-      venue.innerHTML = "";
-      venue.add(new Option("Any / Unknown venue (use average)", ""));
-      comp.venues.forEach((v) => {
-        const sign = v.adj !== 0 ? ` (${v.adj > 0 ? "+" : ""}${v.adj})` : "";
-        venue.add(new Option(`${v.name}${sign} — ${v.matches} games`, v.name));
-      });
+      selectedVenue = "";
+      $("venueSearch").value = "";
+      $("venueNote").textContent = "Any / Unknown venue";
+      updateVenueClearBtn();
+      ouLineUserEdited = false;
 
-      renderStaticCards(comp);
       renderSquads();
       updatePrediction();
     }
 
-    let batSelected = new Set();
-    let bowlSelected = new Set();
-
+    // ---- Squad / Playing XI ----
     function getTeamSquad(team) {
       const comp = DATA.competitions[currentId];
       return (comp.squads && comp.squads[team]) || [];
@@ -1031,29 +1136,28 @@
       countEl.textContent = `${selectedSet.size} / ${squad.length}`;
 
       if (!squad.length) {
-        listEl.innerHTML = `<div class="tiny-note">No recent squad stored for ${team}.</div>`;
+        listEl.innerHTML = `<div class="muted-note">No recent squad stored for ${esc(team)}.</div>`;
         return;
       }
 
       listEl.innerHTML = squad.map((p) => {
         const checked = selectedSet.has(p.name) ? "checked" : "";
         const rawDelta = isBat ? p.bat_d : p.bowl_d;
-        const share = (rawDelta * scale) / 11.0; // per-player share of XI average
+        const share = (rawDelta * scale) / 11.0;
         const hasStat = isBat ? p.bat_b >= 20 : p.bowl_b >= 20;
-        let badgeHtml = `<span class="tag">neutral</span>`;
+        let badgeHtml = `<span class="badge">0.0</span>`;
         if (hasStat) {
           const sign = share >= 0 ? "+" : "";
-          const cls = isBat ? (share >= 0 ? "pos" : "neg") : (share <= 0 ? "pos" : "neg");
-          badgeHtml = `<span class="tag ${cls}">${sign}${share.toFixed(1)}</span>`;
+          const cls = isBat ? (share >= 0 ? "win" : "loss") : (share <= 0 ? "win" : "loss");
+          badgeHtml = `<span class="badge ${cls}">${sign}${share.toFixed(1)}</span>`;
         }
-        const styleTag = !isBat && p.style ? `<span class="tag">${p.style}</span>` : "";
         return `
           <label class="player-row">
             <span class="player-left">
-              <input type="checkbox" data-side="${side}" data-player="${p.name.replace(/"/g, "&quot;")}" ${checked} />
-              <span class="player-name">${p.name}</span>
+              <input type="checkbox" data-side="${side}" data-player="${esc(p.name)}" ${checked} />
+              <span class="player-name">${esc(p.name)}</span>
             </span>
-            <span style="display:flex; gap:4px; align-items:center;">${styleTag}${badgeHtml}</span>
+            ${badgeHtml}
           </label>
         `;
       }).join("");
@@ -1072,11 +1176,9 @@
     function renderSquads(keepSelection = false) {
       const bat = $("batSelect").value;
       const bowl = $("bowlSelect").value;
-      const batSq = getTeamSquad(bat);
-      const bowlSq = getTeamSquad(bowl);
       if (!keepSelection) {
-        batSelected = defaultXiSet(batSq);
-        bowlSelected = defaultXiSet(bowlSq);
+        batSelected = defaultXiSet(getTeamSquad(bat));
+        bowlSelected = defaultXiSet(getTeamSquad(bowl));
       }
       $("batSquadTitle").textContent = `${bat} (bat 1st)`;
       $("bowlSquadTitle").textContent = `${bowl} (bowl 1st)`;
@@ -1104,81 +1206,11 @@
         return avgFor(selectedSet) - avgFor(defSet);
       };
 
-      const dBat = calcDelta(getTeamSquad(bat), batSelected, true);
-      const dBowl = calcDelta(getTeamSquad(bowl), bowlSelected, false);
-      const adj = alpha * (dBat + dBowl);
+      const adj = alpha * (calcDelta(getTeamSquad(bat), batSelected, true) + calcDelta(getTeamSquad(bowl), bowlSelected, false));
       return Math.max(-25, Math.min(25, Math.round(adj * 10) / 10));
     }
 
-    function renderStaticCards(comp) {
-      $("accBadge").textContent = `${comp.test_n} past games`;
-      const ml = comp.moneyline;
-      const mlCards = ml ? `
-        <div class="mini-card">
-          <div class="mini-label">Moneyline Hit Rate (${ml.metrics.test_n} games)</div>
-          <div class="mini-val">${ml.metrics.acc.toFixed(1)}%</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Moneyline Log Loss / AUC</div>
-          <div class="mini-val">${ml.metrics.log_loss.toFixed(4)} / ${ml.metrics.auc.toFixed(3)}</div>
-        </div>
-      ` : "";
-      const ou = comp.ou;
-      const ouCards = ou ? `
-        <div class="mini-card">
-          <div class="mini-label">O/U Log Loss (Student-t df=${ou.df} vs Normal)</div>
-          <div class="mini-val">${ou.student_t_ll.toFixed(4)} vs ${ou.normal_ll.toFixed(4)}</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Joint Ridge MAE (${ou.test_n} games)</div>
-          <div class="mini-val">±${ou.ridge_mae.toFixed(1)} runs (σ=${ou.sigma.toFixed(1)})</div>
-        </div>
-      ` : "";
-      $("accuracyGrid").innerHTML = `
-        <div class="mini-card">
-          <div class="mini-label">Typical Miss (±)</div>
-          <div class="mini-val">±${comp.mae.toFixed(1)} runs</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Clean History Used</div>
-          <div class="mini-val">${comp.clean_matches} games</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Recent Overall Average</div>
-          <div class="mini-val">${comp.base_avg.toFixed(1)} runs</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Games Tested (1st Inn)</div>
-          <div class="mini-val">${comp.test_n} games</div>
-        </div>
-        ${mlCards}
-        ${ouCards}
-      `;
-
-      $("rankBadge").textContent = `${comp.team_stats.length} teams`;
-      $("rankingList").innerHTML = comp.team_stats.map((t, i) => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title">#${i + 1} ${t.team}</div>
-            <div class="row-sub">Bat avg ${t.avg_bat} · Concede avg ${t.avg_concede} · ${t.matches} games</div>
-          </div>
-          <div class="pill">${t.elo.toFixed(0)} pts</div>
-        </div>
-      `).join("");
-
-      $("recentList").innerHTML = comp.recent_matches.map((m) => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title">${m.bat} vs ${m.bowl}</div>
-            <div class="row-sub">${m.date} · ${m.venue || "Unknown venue"}</div>
-          </div>
-          <div class="pill">${m.runs}/${m.wkts}</div>
-        </div>
-      `).join("");
-    }
-
-    let lastMl = { teamA: "", teamB: "", pA: 0.5, fairA: 2.0, fairB: 2.0 };
-
+    // ---- Moneyline ----
     function sigmoid(x) {
       const xc = Math.max(-30, Math.min(30, x));
       return 1 / (1 + Math.exp(-xc));
@@ -1191,31 +1223,27 @@
       const checks = [];
       const evalSide = (name, p, odds) => {
         if (!Number.isFinite(odds) || odds <= 1.01) return null;
-        const imp = 1 / odds;
-        const edge = p - imp;
-        const b = odds - 1;
-        const q = 1 - p;
-        const qk = Math.max(0, Math.min(0.03, ((b * p - q) / b) * 0.25));
-        return { name, edge, qk, odds };
+        const edge = p - 1 / odds;
+        return { name, edge };
       };
       const cA = evalSide(lastMl.teamA, lastMl.pA, oA);
       const cB = evalSide(lastMl.teamB, 1 - lastMl.pA, oB);
       if (cA) checks.push(cA);
       if (cB) checks.push(cB);
       if (!checks.length) {
-        outEl.textContent = "Enter odds to check edge";
-        outEl.style.color = "";
+        outEl.textContent = "Optional edge check";
+        outEl.className = "edge-pill";
         return;
       }
       checks.sort((x, y) => y.edge - x.edge);
       const best = checks[0];
       const ePct = (best.edge * 100).toFixed(1);
-      if (best.edge >= 0.02 && best.qk > 0) {
-        outEl.textContent = `VALUE: ${best.name} (+${ePct}% edge, ${(best.qk * 100).toFixed(1)}% Q-Kelly)`;
-        outEl.style.color = "var(--positive)";
+      if (best.edge >= 0.02) {
+        outEl.textContent = `Edge: ${best.name} (+${ePct}%)`;
+        outEl.className = "edge-pill pos";
       } else {
-        outEl.textContent = `No value (${best.name} ${best.edge >= 0 ? "+" : ""}${ePct}% edge — pass)`;
-        outEl.style.color = "var(--negative)";
+        outEl.textContent = `No edge (${best.edge >= 0 ? "+" : ""}${ePct}%)`;
+        outEl.className = "edge-pill neg";
       }
     }
 
@@ -1226,10 +1254,8 @@
         return;
       }
       $("mlCard").style.display = "";
-      const key = `${teamA}||${teamB}`;
-      const row = ml.matchups[key] || { p_a: 0.5, fair_a: 2.0, fair_b: 2.0, elo_l: 0, nrr_l: 0, pl_l: 0 };
+      const row = ml.matchups[`${teamA}||${teamB}`] || { elo_l: 0, nrr_l: 0, pl_l: 0 };
 
-      // Live Playing XI adjustment for moneyline when w_pl > 0 and toggle is enabled
       let xiLogitDelta = 0;
       if (ml.w_pl > 0 && $("useXiToggle").checked) {
         const calcXiNet = (team, selectedSet) => {
@@ -1243,43 +1269,27 @@
           };
           return avgImp(selectedSet) - avgImp(defSet);
         };
-        const dA = calcXiNet(teamA, batSelected);
-        const dB = calcXiNet(teamB, bowlSelected);
-        xiLogitDelta = ml.w_pl * ml.pl_scale * (dA - dB);
+        xiLogitDelta = ml.w_pl * ml.pl_scale * (calcXiNet(teamA, batSelected) - calcXiNet(teamB, bowlSelected));
       }
 
-      const baseLogit = row.elo_l + row.nrr_l + row.pl_l;
-      const vName = $("venueSelect").value;
       let homeLogitDelta = 0;
-      let homeNote = "";
-      if (ml.home_bonus_elo > 0 && ml.venue_home && vName && ml.venue_home[vName]) {
-        const ht = ml.venue_home[vName];
+      if (ml.home_bonus_elo > 0 && ml.venue_home && selectedVenue && ml.venue_home[selectedVenue]) {
+        const ht = ml.venue_home[selectedVenue];
         const eloScale = Math.LN10 / 400;
-        if (ht === teamA) {
-          homeLogitDelta = ml.w_elo * eloScale * ml.home_bonus_elo;
-          homeNote = ` · Home: ${teamA} (+${ml.home_bonus_elo} Elo)`;
-        } else if (ht === teamB) {
-          homeLogitDelta = -ml.w_elo * eloScale * ml.home_bonus_elo;
-          homeNote = ` · Home: ${teamB} (+${ml.home_bonus_elo} Elo)`;
-        }
+        if (ht === teamA) homeLogitDelta = ml.w_elo * eloScale * ml.home_bonus_elo;
+        else if (ht === teamB) homeLogitDelta = -ml.w_elo * eloScale * ml.home_bonus_elo;
       }
-      const pA = sigmoid(baseLogit + xiLogitDelta + homeLogitDelta);
+
+      const pA = sigmoid(row.elo_l + row.nrr_l + row.pl_l + xiLogitDelta + homeLogitDelta);
       const pB = 1 - pA;
-      const fairA = (1 / Math.max(0.001, pA));
-      const fairB = (1 / Math.max(0.001, pB));
-      const valA = (1 / Math.max(0.001, pA - 0.03));
-      const valB = (1 / Math.max(0.001, pB - 0.03));
+      const fairA = 1 / Math.max(0.001, pA);
+      const fairB = 1 / Math.max(0.001, pB);
 
       lastMl = { teamA, teamB, pA, fairA, fairB };
       const favIsA = pA >= pB;
       const favName = favIsA ? teamA : teamB;
-      const favPct = (Math.max(pA, pB) * 100).toFixed(1);
 
-      $("mlBadge").textContent = `${favName} ${favPct}%`;
-      const confBadge = $("mlConfBadge");
-      confBadge.textContent = ml.confidence;
-      confBadge.className = "conf-badge" + (ml.confidence.toLowerCase().includes("low") ? " low" : (ml.confidence === "Moderate" ? " mod" : ""));
-
+      $("mlBadge").textContent = `${favName} ${(Math.max(pA, pB) * 100).toFixed(1)}%`;
       $("mlNameA").textContent = teamA;
       $("mlNameB").textContent = teamB;
       $("mlTagA").textContent = favIsA ? "Fav" : "Dog";
@@ -1288,100 +1298,104 @@
       $("mlCardB").classList.toggle("fav", !favIsA);
       $("mlProbA").textContent = `${(pA * 100).toFixed(1)}%`;
       $("mlProbB").textContent = `${(pB * 100).toFixed(1)}%`;
-      $("mlOddsA").textContent = `Fair: ${fairA.toFixed(2)} · Value 3%: ${pA > 0.04 ? valA.toFixed(2) : "—"}`;
-      $("mlOddsB").textContent = `Fair: ${fairB.toFixed(2)} · Value 3%: ${pB > 0.04 ? valB.toFixed(2) : "—"}`;
+      $("mlOddsA").textContent = `Fair odds: ${fairA.toFixed(2)}`;
+      $("mlOddsB").textContent = `Fair odds: ${fairB.toFixed(2)}`;
       $("mlBarA").style.width = `${(pA * 100).toFixed(1)}%`;
       $("mlBarB").style.width = `${(pB * 100).toFixed(1)}%`;
       $("bookLabelA").textContent = `Bookie odds (${teamA})`;
       $("bookLabelB").textContent = `Bookie odds (${teamB})`;
-
-      const m = ml.metrics;
-      const pTxt = m.p_vs_coin < 0.001 ? "<0.001" : m.p_vs_coin.toFixed(3);
-      $("mlExplain").textContent = `${ml.recipe}${homeNote} · Tested on ${m.test_n} games: ${m.acc.toFixed(1)}% wins, LL ${m.log_loss.toFixed(4)} (vs Elo-24 ${m.elo24_log_loss.toFixed(4)}), p=${pTxt} vs coin flip. ${ml.note}`;
       updateEdgeChecker();
     }
 
-    function updatePrediction() {
-      const comp = DATA.competitions[currentId];
-      const bat = $("batSelect").value;
-      const bowl = $("bowlSelect").value;
-      const vName = $("venueSelect").value;
-      const pitch = $("pitchSelect").value;
+    // ---- Recent Head-to-Head & Last 5 ----
+    function renderMatchRow(m, focusTeam) {
+      const dlsTag = m.dls ? " · DLS" : "";
+      const venueShort = m.venue ? m.venue.split(",")[0] : "";
+      const meta = [fmtDate(m.date), venueShort].filter(Boolean).join(" · ") + dlsTag;
 
-      if (bat === bowl && comp.teams.length > 1) {
-        const alt = comp.teams.find((t) => t !== bat);
-        $("bowlSelect").value = alt;
-        renderSquads();
-        return updatePrediction();
+      let scoreHtml = "";
+      if (focusTeam) {
+        const isT1 = m.t1 === focusTeam;
+        const myScore = isT1 ? m.s1 : m.s2;
+        const opp = isT1 ? m.t2 : m.t1;
+        const oppScore = isT1 ? m.s2 : m.s1;
+        const myPart = `${esc(focusTeam)} ${esc(myScore || "—")}`;
+        const oppPart = oppScore ? `${esc(opp)} ${esc(oppScore)}` : `vs ${esc(opp)}`;
+        scoreHtml = `${myPart} <span class="dim">vs ${oppPart}</span>`;
+      } else {
+        scoreHtml = `${esc(m.t1)} ${esc(m.s1)}` + (m.s2 ? ` <span class="dim">vs</span> ${esc(m.t2)} ${esc(m.s2)}` : "");
       }
 
-      updateMoneyline(comp, bat, bowl);
+      let pillCls = "res-pill";
+      let pillTxt = "NR";
+      if (focusTeam) {
+        if (m.win === focusTeam) { pillCls += " w"; pillTxt = "W"; }
+        else if (m.win === "tie") { pillCls += " t"; pillTxt = "T"; }
+        else if (m.win === "nr" || !m.win) { pillTxt = "NR"; }
+        else { pillCls += " l"; pillTxt = "L"; }
+      } else {
+        if (m.win === "tie") { pillCls += " t"; pillTxt = "Tie"; }
+        else if (m.win === "nr" || !m.win) { pillTxt = "NR"; }
+        else { pillCls += " w"; pillTxt = `${m.win} won`; }
+      }
 
-      const key = `${bat}||${bowl}`;
-      const m = comp.matchups[key] || { pred: comp.base_avg, rpo_adj: 0, elo_adj: 0, extra_adj: 0 };
-      const vObj = comp.venues.find((v) => v.name === vName);
-      const vAdj = vObj ? Number(vObj.adj) : 0;
-      const xiAdj = computeXiAdjustment();
-
-      $("xiBadge").textContent = Math.abs(xiAdj) < 0.05 ? "Default last XI (0.0)" : `XI tweak ${fmtSigned(xiAdj)}`;
-
-      const total = Math.round((m.pred + vAdj + xiAdj) * 10) / 10;
-      const low = Math.round((total - comp.mae) * 10) / 10;
-      const high = Math.round((total + comp.mae) * 10) / 10;
-      lastProjTotal = total;
-
-      $("projBadge").textContent = `${total.toFixed(1)} runs`;
-      $("heroMatch").textContent = `${comp.full_label} · ${bat} bat 1st vs ${bowl}`;
-      $("heroTotal").innerHTML = `${total.toFixed(1)}<span>runs</span>`;
-      $("heroRange").textContent = `${low.toFixed(1)} – ${high.toFixed(1)} (±${comp.mae.toFixed(1)})`;
-      $("pitchLabel").textContent = `Pitch note: ${pitch} (context only, no adjustment)`;
-
-      const axisMin = comp.id === "odi" ? 120 : (comp.id === "w_hundred" ? 80 : 90);
-      const axisMax = comp.id === "odi" ? 360 : (comp.id === "w_hundred" ? 190 : 210);
-      const clampPct = (x) => Math.max(0, Math.min(100, ((x - axisMin) / (axisMax - axisMin)) * 100));
-      const pLow = clampPct(low);
-      const pHigh = clampPct(high);
-      const pMid = clampPct(total);
-
-      $("rangeFill").style.left = `${pLow}%`;
-      $("rangeFill").style.width = `${Math.max(4, pHigh - pLow)}%`;
-      $("rangeDot").style.left = `${pMid}%`;
-      $("axisMin").textContent = axisMin;
-      $("axisMid").textContent = `Avg ${comp.base_avg.toFixed(0)}`;
-      $("axisMax").textContent = axisMax;
-
-      const isIntl = comp.category === "international";
-      $("breakdownGrid").innerHTML = `
-        <div class="mini-card">
-          <div class="mini-label">${isIntl ? "Recent 1-Year Average" : "Recent League Average"}</div>
-          <div class="mini-val">${comp.base_avg.toFixed(1)} runs</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">${isIntl ? "Scoring Rate & Trend" : `${bat} Batting`}</div>
-          <div class="mini-val ${m.rpo_adj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(m.rpo_adj)}</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">${isIntl ? "Team Strength Gap" : `${bowl} Bowling`}</div>
-          <div class="mini-val ${m.elo_adj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(m.elo_adj)}</div>
-        </div>
-        <div class="mini-card">
-          <div class="mini-label">Playing XI Swap Tweak</div>
-          <div class="mini-val ${xiAdj >= 0 ? "val-pos" : "val-neg"}">${fmtSigned(xiAdj)}</div>
+      return `
+        <div class="match-row">
+          <div class="match-main">
+            <div class="match-scores">${scoreHtml}</div>
+            <div class="match-meta">${meta}</div>
+          </div>
+          <div class="match-result">
+            <span class="${pillCls}">${esc(pillTxt)}</span>
+          </div>
         </div>
       `;
-      const parts = [];
-      parts.push(vName ? `Venue ${vName}: ${fmtSigned(vAdj)}.` : "No specific venue selected — using overall average.");
-      parts.push(Math.abs(xiAdj) < 0.05 ? "Using default last XI (0.0 swap tweak)." : `Squad changes shifted total by ${fmtSigned(xiAdj)}.`);
-      $("breakdownNote").textContent = parts.join(" ");
-
-      updateOuChecker(comp);
     }
 
-    let lastProjTotal = 0;
-    let lastOu = { line: null, pOver: 0.5, fairOver: 2.0, fairUnder: 2.0 };
-    let ouLineUserEdited = false;
+    function renderFormDots(matches, team) {
+      return matches.slice(0, 5).map((m) => {
+        if (m.win === team) return `<span class="form-dot w" title="Win">W</span>`;
+        if (m.win === "tie") return `<span class="form-dot t" title="Tie">T</span>`;
+        if (m.win === "nr" || !m.win) return `<span class="form-dot" title="No result">N</span>`;
+        return `<span class="form-dot l" title="Loss">L</span>`;
+      }).join("");
+    }
 
-    // Exact closed-form CDF for Student's t-distribution with df = 5
+    function renderHistory(comp, teamA, teamB) {
+      // Head-to-Head (<= 2 years)
+      const h2hKey = teamA < teamB ? `${teamA}||${teamB}` : `${teamB}||${teamA}`;
+      const h2hGames = (comp.h2h && comp.h2h[h2hKey]) || [];
+      if (!h2hGames.length) {
+        $("h2hBadge").textContent = "No recent games";
+        $("h2hList").innerHTML = `<div class="empty-state">No head-to-head meetings in the last 2 years.</div>`;
+      } else {
+        let wA = 0, wB = 0;
+        h2hGames.forEach((m) => {
+          if (m.win === teamA) wA++;
+          else if (m.win === teamB) wB++;
+        });
+        $("h2hBadge").textContent = `${teamA} ${wA} – ${wB} ${teamB}`;
+        $("h2hList").innerHTML = h2hGames.map((m) => renderMatchRow(m, null)).join("");
+      }
+
+      // Last 5 for each team
+      const l5A = (comp.team_last5 && comp.team_last5[teamA]) || [];
+      const l5B = (comp.team_last5 && comp.team_last5[teamB]) || [];
+
+      $("last5TitleA").textContent = teamA;
+      $("formDotsA").innerHTML = renderFormDots(l5A, teamA);
+      $("last5ListA").innerHTML = l5A.length
+        ? l5A.map((m) => renderMatchRow(m, teamA)).join("")
+        : `<div class="empty-state">No recent matches.</div>`;
+
+      $("last5TitleB").textContent = teamB;
+      $("formDotsB").innerHTML = renderFormDots(l5B, teamB);
+      $("last5ListB").innerHTML = l5B.length
+        ? l5B.map((m) => renderMatchRow(m, teamB)).join("")
+        : `<div class="empty-state">No recent matches.</div>`;
+    }
+
+    // ---- Over / Under ----
     function studentT5Cdf(t) {
       const x = t / Math.sqrt(5);
       const u = 1 + x * x;
@@ -1407,15 +1421,15 @@
       const outEl = $("ouEdgeResult");
       if (!Number.isFinite(line) || line <= 0) {
         lastOu = { line: null, pOver: 0.5, fairOver: 2.0, fairUnder: 2.0 };
-        $("ouBadge").textContent = `Student-t df=${ou.df}`;
+        $("ouBadge").textContent = "—";
         $("ouOverTitle").textContent = "Over —";
         $("ouUnderTitle").textContent = "Under —";
         $("ouProbOver").textContent = "—";
         $("ouProbUnder").textContent = "—";
         $("ouOddsFairOver").textContent = "Fair: —";
         $("ouOddsFairUnder").textContent = "Fair: —";
-        outEl.textContent = "Enter a line & odds to check edge";
-        outEl.style.color = "";
+        outEl.textContent = "Optional edge check";
+        outEl.className = "edge-pill";
         return;
       }
 
@@ -1424,12 +1438,10 @@
       const pUnder = 1 - pOver;
       const fairOver = 1 / Math.max(0.001, pOver);
       const fairUnder = 1 / Math.max(0.001, pUnder);
-      const valOver = 1 / Math.max(0.001, pOver - 0.03);
-      const valUnder = 1 / Math.max(0.001, pUnder - 0.03);
       lastOu = { line, pOver, fairOver, fairUnder };
 
       const overFav = pOver >= pUnder;
-      $("ouBadge").textContent = `${overFav ? "Over" : "Under"} ${line.toFixed(1)}: ${(Math.max(pOver, pUnder) * 100).toFixed(1)}%`;
+      $("ouBadge").textContent = `${line.toFixed(1)}`;
       $("ouOverTitle").textContent = `Over ${line.toFixed(1)}`;
       $("ouUnderTitle").textContent = `Under ${line.toFixed(1)}`;
       $("ouOverTag").textContent = overFav ? "Fav" : "Dog";
@@ -1438,85 +1450,139 @@
       $("ouUnderCard").classList.toggle("fav", !overFav);
       $("ouProbOver").textContent = `${(pOver * 100).toFixed(1)}%`;
       $("ouProbUnder").textContent = `${(pUnder * 100).toFixed(1)}%`;
-      $("ouOddsFairOver").textContent = `Fair: ${fairOver.toFixed(2)} · Take at ${pOver > 0.04 ? valOver.toFixed(2) + "+" : "—"}`;
-      $("ouOddsFairUnder").textContent = `Fair: ${fairUnder.toFixed(2)} · Take at ${pUnder > 0.04 ? valUnder.toFixed(2) + "+" : "—"}`;
-      $("ouBarOver").style.width = `${(pOver * 100).toFixed(1)}%`;
-      $("ouBarUnder").style.width = `${(pUnder * 100).toFixed(1)}%`;
+      $("ouOddsFairOver").textContent = `Fair odds: ${fairOver.toFixed(2)}`;
+      $("ouOddsFairUnder").textContent = `Fair odds: ${fairUnder.toFixed(2)}`;
 
       const oOver = parseFloat($("ouOddsOver").value);
       const oUnder = parseFloat($("ouOddsUnder").value);
-      const evalOu = (label, p, odds) => {
-        if (!Number.isFinite(odds) || odds <= 1.01) return null;
-        const edge = p - (1 / odds);
-        const b = odds - 1;
-        const qk = Math.max(0, Math.min(0.03, ((b * p - (1 - p)) / b) * 0.25));
-        return { label, edge, qk, odds };
-      };
       const checks = [];
-      const co = evalOu(`Over ${line.toFixed(1)}`, pOver, oOver);
-      const cu = evalOu(`Under ${line.toFixed(1)}`, pUnder, oUnder);
-      if (co) checks.push(co);
-      if (cu) checks.push(cu);
+      if (Number.isFinite(oOver) && oOver > 1.01) checks.push({ label: `Over ${line.toFixed(1)}`, edge: pOver - 1 / oOver });
+      if (Number.isFinite(oUnder) && oUnder > 1.01) checks.push({ label: `Under ${line.toFixed(1)}`, edge: pUnder - 1 / oUnder });
       if (!checks.length) {
-        outEl.textContent = "Enter Over/Under odds to check edge";
-        outEl.style.color = "";
+        outEl.textContent = "Optional edge check";
+        outEl.className = "edge-pill";
       } else {
         checks.sort((x, y) => y.edge - x.edge);
         const best = checks[0];
         const ePct = (best.edge * 100).toFixed(1);
-        if (best.edge >= 0.02 && best.qk > 0) {
-          outEl.textContent = `VALUE: ${best.label} (+${ePct}% edge, ${(best.qk * 100).toFixed(1)}% Q-Kelly)`;
-          outEl.style.color = "var(--positive)";
+        if (best.edge >= 0.02) {
+          outEl.textContent = `Edge: ${best.label} (+${ePct}%)`;
+          outEl.className = "edge-pill pos";
         } else {
-          outEl.textContent = `No value (${best.label} ${best.edge >= 0 ? "+" : ""}${ePct}% edge — pass)`;
-          outEl.style.color = "var(--negative)";
+          outEl.textContent = `No edge (${best.edge >= 0 ? "+" : ""}${ePct}%)`;
+          outEl.className = "edge-pill neg";
         }
       }
-
-      const dLl = ou.student_t_ll - ou.normal_ll;
-      $("ouExplain").textContent = `Centered on ${lastProjTotal.toFixed(1)} runs · Student-t df=${ou.df}, σ=${ou.sigma.toFixed(1)} (t-scale ${scale.toFixed(1)}) · Walk-forward O/U LL ${ou.student_t_ll.toFixed(4)} vs Normal ${ou.normal_ll.toFixed(4)} (${dLl >= 0 ? "+" : ""}${dLl.toFixed(4)}) on ${ou.test_n} games.`;
     }
 
+    // ---- Main Update ----
+    function updatePrediction() {
+      const comp = DATA.competitions[currentId];
+      const bat = $("batSelect").value;
+      const bowl = $("bowlSelect").value;
+
+      if (bat === bowl && comp.teams.length > 1) {
+        const alt = comp.teams.find((t) => t !== bat);
+        $("bowlSelect").value = alt;
+        renderSquads();
+        return updatePrediction();
+      }
+
+      updateMoneyline(comp, bat, bowl);
+
+      const m = comp.matchups[`${bat}||${bowl}`] || { pred: comp.base_avg };
+      const vObj = comp.venues.find((v) => v.name === selectedVenue);
+      const vAdj = vObj ? Number(vObj.adj) : 0;
+      const xiAdj = computeXiAdjustment();
+
+      $("xiBadge").textContent = Math.abs(xiAdj) < 0.05 ? "Default last XI" : `XI ${fmtSigned(xiAdj)}`;
+
+      const total = Math.round((m.pred + vAdj + xiAdj) * 10) / 10;
+      const low = Math.round(total - comp.mae);
+      const high = Math.round(total + comp.mae);
+      lastProjTotal = total;
+      lastRangeText = `${low} – ${high}`;
+
+      $("heroMatch").textContent = `${bat} batting 1st vs ${bowl}`;
+      $("heroTotal").innerHTML = `${total.toFixed(1)}<span>runs</span>`;
+      $("heroRange").textContent = `${low} – ${high}`;
+
+      renderHistory(comp, bat, bowl);
+      updateOuChecker(comp);
+    }
+
+    // ---- Events ----
+    $("compSelect").addEventListener("change", (e) => selectCompetition(e.target.value));
     $("batSelect").addEventListener("change", () => { ouLineUserEdited = false; renderSquads(); updatePrediction(); });
     $("bowlSelect").addEventListener("change", () => { ouLineUserEdited = false; renderSquads(); updatePrediction(); });
-    $("venueSelect").addEventListener("change", updatePrediction);
-    $("pitchSelect").addEventListener("change", updatePrediction);
     $("useXiToggle").addEventListener("change", updatePrediction);
     $("bookOddsA").addEventListener("input", updateEdgeChecker);
     $("bookOddsB").addEventListener("input", updateEdgeChecker);
     $("ouLineInput").addEventListener("input", () => { ouLineUserEdited = true; updateOuChecker(); });
     $("ouOddsOver").addEventListener("input", () => updateOuChecker());
     $("ouOddsUnder").addEventListener("input", () => updateOuChecker());
-    $("ouUseProjBtn").addEventListener("click", () => {
-      ouLineUserEdited = false;
-      updateOuChecker();
+    $("ouUseProjBtn").addEventListener("click", () => { ouLineUserEdited = false; updateOuChecker(); });
+
+    // Venue search events
+    $("venueSearch").addEventListener("focus", () => renderVenueDropdown($("venueSearch").value));
+    $("venueSearch").addEventListener("input", (e) => {
+      updateVenueClearBtn();
+      renderVenueDropdown(e.target.value);
+    });
+    $("venueSearch").addEventListener("keydown", (e) => {
+      const ddOpen = $("venueDropdown").classList.contains("open");
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!ddOpen) return renderVenueDropdown($("venueSearch").value);
+        if (venueMatches.length) {
+          venueActiveIndex = (venueActiveIndex + 1) % venueMatches.length;
+          highlightVenueOpt();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (venueMatches.length) {
+          venueActiveIndex = (venueActiveIndex - 1 + venueMatches.length) % venueMatches.length;
+          highlightVenueOpt();
+        }
+      } else if (e.key === "Enter") {
+        if (ddOpen && venueMatches[venueActiveIndex]) {
+          e.preventDefault();
+          chooseVenue(venueMatches[venueActiveIndex]);
+        }
+      } else if (e.key === "Escape") {
+        closeVenueDropdown();
+      }
+    });
+    $("venueSearch").addEventListener("blur", () => {
+      setTimeout(() => {
+        closeVenueDropdown();
+        // Restore selected venue label if user typed gibberish without picking
+        $("venueSearch").value = selectedVenue;
+        updateVenueClearBtn();
+      }, 120);
+    });
+    $("venueClearBtn").addEventListener("click", () => {
+      chooseVenue(null);
+      $("venueSearch").focus();
     });
 
-    $("batAllBtn").addEventListener("click", () => {
-      batSelected = new Set(getTeamSquad($("batSelect").value).map((p) => p.name));
-      renderSquads(true); updatePrediction();
-    });
-    $("batLastBtn").addEventListener("click", () => {
-      batSelected = defaultXiSet(getTeamSquad($("batSelect").value));
-      renderSquads(true); updatePrediction();
-    });
-    $("batClearBtn").addEventListener("click", () => {
-      batSelected = new Set();
-      renderSquads(true); updatePrediction();
-    });
-    $("bowlAllBtn").addEventListener("click", () => {
-      bowlSelected = new Set(getTeamSquad($("bowlSelect").value).map((p) => p.name));
-      renderSquads(true); updatePrediction();
-    });
-    $("bowlLastBtn").addEventListener("click", () => {
-      bowlSelected = defaultXiSet(getTeamSquad($("bowlSelect").value));
-      renderSquads(true); updatePrediction();
-    });
-    $("bowlClearBtn").addEventListener("click", () => {
-      bowlSelected = new Set();
-      renderSquads(true); updatePrediction();
-    });
+    function highlightVenueOpt() {
+      const opts = $("venueDropdown").querySelectorAll(".venue-opt");
+      opts.forEach((el, i) => {
+        el.classList.toggle("active", i === venueActiveIndex);
+        if (i === venueActiveIndex) el.scrollIntoView({ block: "nearest" });
+      });
+    }
 
+    // Squad buttons
+    $("batAllBtn").addEventListener("click", () => { batSelected = new Set(getTeamSquad($("batSelect").value).map((p) => p.name)); renderSquads(true); updatePrediction(); });
+    $("batLastBtn").addEventListener("click", () => { batSelected = defaultXiSet(getTeamSquad($("batSelect").value)); renderSquads(true); updatePrediction(); });
+    $("batClearBtn").addEventListener("click", () => { batSelected = new Set(); renderSquads(true); updatePrediction(); });
+    $("bowlAllBtn").addEventListener("click", () => { bowlSelected = new Set(getTeamSquad($("bowlSelect").value).map((p) => p.name)); renderSquads(true); updatePrediction(); });
+    $("bowlLastBtn").addEventListener("click", () => { bowlSelected = defaultXiSet(getTeamSquad($("bowlSelect").value)); renderSquads(true); updatePrediction(); });
+    $("bowlClearBtn").addEventListener("click", () => { bowlSelected = new Set(); renderSquads(true); updatePrediction(); });
+
+    // Swap teams
     $("swapBtn").addEventListener("click", () => {
       const a = $("batSelect").value;
       const b = $("bowlSelect").value;
@@ -1529,17 +1595,16 @@
       updatePrediction();
     });
 
+    // Copy summary
     $("copyBtn").addEventListener("click", async () => {
       const comp = DATA.competitions[currentId];
       const text = [
         `${comp.full_label}`,
-        `Moneyline (No Toss): ${lastMl.teamA} ${(lastMl.pA * 100).toFixed(1)}% (fair ${lastMl.fairA.toFixed(2)}) vs ${lastMl.teamB} ${((1 - lastMl.pA) * 100).toFixed(1)}% (fair ${lastMl.fairB.toFixed(2)})`,
         `${$("batSelect").value} (bat 1st) vs ${$("bowlSelect").value}`,
-        `Predicted 1st-Inn Total: ${$("heroTotal").textContent.trim()}`,
-        `Ballpark Range: ${$("heroRange").textContent.trim()}`,
-        ...(lastOu.line !== null ? [`O/U ${lastOu.line.toFixed(1)} (Student-t df=5): Over ${(lastOu.pOver * 100).toFixed(1)}% (fair ${lastOu.fairOver.toFixed(2)}) / Under ${((1 - lastOu.pOver) * 100).toFixed(1)}% (fair ${lastOu.fairUnder.toFixed(2)})`] : []),
-        `Venue: ${$("venueSelect").value || "Any / Unknown"}`,
-        `Pitch note: ${$("pitchSelect").value} (context only)`,
+        `1st-Inn Projection: ${lastProjTotal.toFixed(1)} runs (range ${lastRangeText})`,
+        `Moneyline: ${lastMl.teamA} ${(lastMl.pA * 100).toFixed(1)}% (fair ${lastMl.fairA.toFixed(2)}) vs ${lastMl.teamB} ${((1 - lastMl.pA) * 100).toFixed(1)}% (fair ${lastMl.fairB.toFixed(2)})`,
+        ...(lastOu.line !== null ? [`O/U ${lastOu.line.toFixed(1)}: Over ${(lastOu.pOver * 100).toFixed(1)}% (${lastOu.fairOver.toFixed(2)}) / Under ${((1 - lastOu.pOver) * 100).toFixed(1)}% (${lastOu.fairUnder.toFixed(2)})`] : []),
+        `Venue: ${selectedVenue || "Any / Unknown"}`,
       ].join("\n");
       try {
         await navigator.clipboard.writeText(text);
@@ -1550,11 +1615,13 @@
       }
     });
 
+    // Load data
     fetch("./data.json")
       .then((r) => r.json())
       .then((json) => {
         DATA = json;
-        $("updatedAt").textContent = `Updated ${json.generated_at} · Auto-refreshed daily (24h)`;
+        $("updatedAt").textContent = `Updated ${json.generated_at}`;
+        populateCompDropdown();
         $("loading").style.display = "none";
         $("content").style.display = "flex";
         selectCompetition(json.order[0]);
