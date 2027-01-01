@@ -1438,8 +1438,8 @@
       $("ouUnderCard").classList.toggle("fav", !overFav);
       $("ouProbOver").textContent = `${(pOver * 100).toFixed(1)}%`;
       $("ouProbUnder").textContent = `${(pUnder * 100).toFixed(1)}%`;
-      $("ouOddsFairOver").textContent = `Fair: ${fairOver.toFixed(2)} · Value 3%: ${pOver > 0.04 ? valOver.toFixed(2) : "—"}`;
-      $("ouOddsFairUnder").textContent = `Fair: ${fairUnder.toFixed(2)} · Value 3%: ${pUnder > 0.04 ? valUnder.toFixed(2) : "—"}`;
+      $("ouOddsFairOver").textContent = `Fair: ${fairOver.toFixed(2)} · Take at ${pOver > 0.04 ? valOver.toFixed(2) + "+" : "—"}`;
+      $("ouOddsFairUnder").textContent = `Fair: ${fairUnder.toFixed(2)} · Take at ${pUnder > 0.04 ? valUnder.toFixed(2) + "+" : "—"}`;
       $("ouBarOver").style.width = `${(pOver * 100).toFixed(1)}%`;
       $("ouBarUnder").style.width = `${(pUnder * 100).toFixed(1)}%`;
 
