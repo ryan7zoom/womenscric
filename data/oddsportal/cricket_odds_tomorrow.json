@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "scraped_at_utc": "2027-01-02T05:49:55Z",
+  "source": {
+    "site": "https://www.oddsportal.com/cricket/",
+    "sport": "cricket",
+    "sport_id": 13,
+    "listing_endpoint": "https://www.oddsportal.com/proxy/ajax-nextgames/13/2/2/20270103.dat",
+    "listing_total": 5,
+    "listing_pages": 1,
+    "bookmaker_hash": "X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X512X0X0X0X0X0X0X0X0X0X2048X0X0X0X0X0X0X0X0X8388608X2560X0X32",
+    "note": "Unofficial public web endpoints used by the Odds Portal cricket page. Responses are encoded/encrypted; this script decodes them directly without a browser. Best odds are the prices available to the requesting IP's Odds Portal bookmaker set."
+  },
+  "filters": {
+    "date": "2027-01-03",
+    "women_only": false,
+    "scheduled_only": false,
+    "tournament": null
+  },
+  "counts": {
+    "listing_total": 5,
+    "returned": 5,
+    "with_odds": 4,
+    "scheduled": 5,
+    "live": 0,
+    "finished": 0,
+    "abandoned": 0,
+    "women": 0
+  },
+  "matches": [
+    {
+      "event_key": "Wh715LMH",
+      "event_id": 11869907,
+      "url": "https://www.oddsportal.com/cricket/h2h/gujarat-EsmZHHnS/karnataka-rFQ2YzHR/#Wh715LMH",
+      "start_time_utc": "2027-01-03T03:00:00Z",
+      "start_timestamp": 1798945200,
+      "home_team": "Karnataka",
+      "away_team": "Gujarat",
+      "tournament": "Vijay Hazare Trophy",
+      "tournament_url": "vijay-hazare-trophy",
+      "country": "India",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 1,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Karnataka",
+              "active": true,
+              "best_odds": 1.29,
+              "average_odds": 1.29,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.4,
+              "previous_best_odds": 1.35,
+              "movement": "down",
+              "outcome_id": "ba7mjx2rrhkx0xurfjf"
+            },
+            {
+              "side": "away",
+              "team": "Gujarat",
+              "active": true,
+              "best_odds": 3.1,
+              "average_odds": 3.1,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.7,
+              "previous_best_odds": 2.9,
+              "movement": "up",
+              "outcome_id": "ba7mjx2rrhkx0xurfjh"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "0SmRLt7b",
+      "event_id": 11869913,
+      "url": "https://www.oddsportal.com/cricket/h2h/andhra-dxUIgDuH/punjab-cricket-team-SEy5isTG/#0SmRLt7b",
+      "start_time_utc": "2027-01-03T03:00:00Z",
+      "start_timestamp": 1798945200,
+      "home_team": "Punjab",
+      "away_team": "Andhra",
+      "tournament": "Vijay Hazare Trophy",
+      "tournament_url": "vijay-hazare-trophy",
+      "country": "India",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 1,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Punjab",
+              "active": true,
+              "best_odds": 1.29,
+              "average_odds": 1.29,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.35,
+              "previous_best_odds": 1.35,
+              "movement": "down",
+              "outcome_id": "ba7mpx2rrhkx0xurfjr"
+            },
+            {
+              "side": "away",
+              "team": "Andhra",
+              "active": true,
+              "best_odds": 3.1,
+              "average_odds": 3.1,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.8,
+              "previous_best_odds": 2.8,
+              "movement": "up",
+              "outcome_id": "ba7mpx2rrhkx0xurfjt"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "Y1FXfzae",
+      "event_id": 11117867,
+      "url": "https://www.oddsportal.com/cricket/h2h/adelaide-QX6eSBCb/sydney-sixers-W2yaJ7Zp/#Y1FXfzae",
+      "start_time_utc": "2027-01-03T08:15:00Z",
+      "start_timestamp": 1798964100,
+      "home_team": "Sydney Sixers",
+      "away_team": "Adelaide Strikers",
+      "tournament": "Big Bash League",
+      "tournament_url": "big-bash-league",
+      "country": "Australia",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 3,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Sydney Sixers",
+              "active": true,
+              "best_odds": 1.68,
+              "average_odds": 1.68,
+              "bookmaker_count": 3,
+              "best_bookmaker": "bet365.us",
+              "opening_best_odds": 1.68,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "aj99bx2rrhkx0xss819"
+            },
+            {
+              "side": "away",
+              "team": "Adelaide Strikers",
+              "active": true,
+              "best_odds": 2.15,
+              "average_odds": 2.1,
+              "bookmaker_count": 3,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 2.15,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "aj99bx2rrhkx0xss81b"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "4ld6XbAa",
+      "event_id": 10204505,
+      "url": "https://www.oddsportal.com/cricket/h2h/india-fcOzl2uI/zimbabwe-pCUnmKBm/#4ld6XbAa",
+      "start_time_utc": "2027-01-03T08:30:00Z",
+      "start_timestamp": 1798965000,
+      "home_team": "India",
+      "away_team": "Zimbabwe",
+      "tournament": "One Day International",
+      "tournament_url": "one-day-international",
+      "country": "World",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 3,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "India",
+              "active": true,
+              "best_odds": 1.04,
+              "average_odds": 1.03,
+              "bookmaker_count": 3,
+              "best_bookmaker": "bet365.us",
+              "opening_best_odds": 1.04,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "9ndapx2rrhkx0xqp5h3"
+            },
+            {
+              "side": "away",
+              "team": "Zimbabwe",
+              "active": true,
+              "best_odds": 12.0,
+              "average_odds": 11.0,
+              "bookmaker_count": 3,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 12.0,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "9ndapx2rrhkx0xqp5h5"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "W2bB5Sy7",
+      "event_id": 10100618,
+      "url": "https://www.oddsportal.com/cricket/h2h/england-UJC5mtAU/south-africa-tUhlKzIm/#W2bB5Sy7",
+      "start_time_utc": "2027-01-03T08:30:00Z",
+      "start_timestamp": 1798965000,
+      "home_team": "South Africa",
+      "away_team": "England",
+      "tournament": "Test Series",
+      "tournament_url": "test-series",
+      "country": "World",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [],
+      "has_odds": false
+    }
+  ]
+}

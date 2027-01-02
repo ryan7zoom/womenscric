@@ -687,6 +687,41 @@
       color: var(--muted);
       font-weight: 600;
     }
+
+    /* Live OddsPortal Feed */
+    .odds-feed-list { display: flex; flex-direction: column; gap: 9px; }
+    .odds-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .odds-item:hover { border-color: var(--primary); }
+    .odds-item:active { transform: scale(0.99); }
+    .odds-item.dim { opacity: 0.65; cursor: default; }
+    .odds-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .odds-item-meta { font-size: 0.72rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .odds-item-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+    .odds-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .odds-side.right { text-align: right; align-items: flex-end; }
+    .odds-team-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .odds-price-line { font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .odds-side.right .odds-price-line { justify-content: flex-end; }
+    .odds-book { font-size: 0.69rem; font-weight: 500; color: var(--muted); }
+    .odds-vs { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .move-up { color: var(--win); font-weight: 800; }
+    .move-down { color: var(--loss); font-weight: 800; }
+    .odds-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); flex-wrap: wrap; }
+    .odds-edge-chip { font-weight: 700; padding: 2px 8px; border-radius: var(--pill); font-size: 0.7rem; }
+    .odds-edge-chip.val { background: var(--win-bg); color: var(--win); }
+    .odds-edge-chip.flat { background: var(--surface-3); color: var(--muted); }
+    .odds-toggle-btn { font-size: 0.72rem; color: var(--primary); background: none; border: none; padding: 0; cursor: pointer; font-weight: 600; font-family: inherit; }
+
   </style>
 </head>
 <body>
@@ -705,6 +740,19 @@
     <div id="loading" class="loading">Loading match data…</div>
 
     <main id="content" style="display:none; flex-direction:column; gap:14px;">
+      <!-- Live OddsPortal Odds -->
+      <section class="card" id="liveOddsCard" style="display:none;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <h2 class="card-title">Live OddsPortal Odds</h2>
+          <span class="badge accent" id="liveOddsBadge">Loading…</span>
+        </div>
+        <div class="odds-feed-list" id="liveOddsList"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap;">
+          <span class="muted-note" id="liveOddsNote">Tap a matched game to load teams &amp; auto-fill live odds.</span>
+          <button type="button" class="odds-toggle-btn" id="liveOddsToggle" style="display:none;">Show all</button>
+        </div>
+      </section>
+
       <!-- Match Setup -->
       <section class="card">
         <div class="form-grid">
@@ -1619,6 +1667,165 @@
     });
 
     // Load data
+
+    // ---- Live OddsPortal Feed ----
+    let LIVE_ODDS = null;
+    let showAllOdds = false;
+
+    function _oddsSig(x) { return 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, x)))); }
+
+    function _computeModelMatchupProb(m) {
+      if (!DATA || !m.matched || !m.comp_id) return null;
+      const comp = DATA.competitions[m.comp_id];
+      if (!comp || !comp.moneyline || !comp.moneyline.matchups) return null;
+      const ml = comp.moneyline;
+      const key = `${m.home_team}||${m.away_team}`;
+      const mu = ml.matchups[key];
+      if (!mu) return null;
+      const hb = Number(ml.home_bonus_elo || 0);
+      const eloScale = Math.log(10) / 400;
+      // Apply home bonus when venue is known to be home or for BBL/IPL/SuperSmash scheduled home side
+      const applyHome = hb > 0 && (m.comp_id === "m_bbl" || m.comp_id === "m_ipl");
+      const baseLogit = (mu.elo_l || 0) + (mu.nrr_l || 0) + (mu.pl_l || 0) + (applyHome ? eloScale * hb : 0);
+      const pHome = _oddsSig(baseLogit);
+      return { pHome, pAway: 1 - pHome, homeApplied: applyHome };
+    }
+
+    function _fmtStartTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso.slice(0, 16).replace("T", " ") + " UTC";
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function _moveArrow(mv) {
+      if (mv === "up") return '<span class="move-up" title="Price rose from open">↑</span>';
+      if (mv === "down") return '<span class="move-down" title="Price shortened from open">↓</span>';
+      return "";
+    }
+
+    function loadOddsMatchIntoUI(m) {
+      if (!m || !m.matched || !m.comp_id || !DATA || !DATA.competitions[m.comp_id]) return;
+      selectCompetition(m.comp_id);
+      $("batSelect").value = m.home_team;
+      $("bowlSelect").value = m.away_team;
+
+      // Auto-pick home venue if unambiguously mapped (so BBL/IPL/INTL home bonus applies automatically)
+      const comp = DATA.competitions[m.comp_id];
+      const vHome = (comp.moneyline && comp.moneyline.venue_home) || {};
+      const matchVenue = Object.keys(vHome).find(v => vHome[v] === m.home_team);
+      if (matchVenue) {
+        const vObj = (comp.venues || []).find(v => v.name === matchVenue);
+        if (vObj) chooseVenue(vObj);
+      }
+
+      if (m.odds) {
+        $("bookOddsA").value = m.odds.home_best != null ? m.odds.home_best : "";
+        $("bookOddsB").value = m.odds.away_best != null ? m.odds.away_best : "";
+      }
+      updatePrediction();
+      const mlCard = $("mlCard");
+      if (mlCard) mlCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderLiveOdds() {
+      const card = $("liveOddsCard");
+      const list = $("liveOddsList");
+      const badge = $("liveOddsBadge");
+      const toggle = $("liveOddsToggle");
+      if (!card || !LIVE_ODDS || !Array.isArray(LIVE_ODDS.matches) || LIVE_ODDS.matches.length === 0) {
+        if (card) card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      const all = LIVE_ODDS.matches;
+      const matched = all.filter(m => m.matched);
+      const hiddenCount = all.length - matched.length;
+      const visible = showAllOdds ? all : (matched.length ? matched : all.slice(0, 4));
+      badge.textContent = `${LIVE_ODDS.scraped_at_utc ? LIVE_ODDS.scraped_at_utc.slice(5, 16) + " UTC" : "Live"} · ${matched.length} matched`;
+
+      if (hiddenCount > 0) {
+        toggle.style.display = "inline";
+        toggle.textContent = showAllOdds ? "Matched only" : `Show all (${all.length})`;
+      } else {
+        toggle.style.display = "none";
+      }
+
+      list.innerHTML = "";
+      visible.forEach(m => {
+        const el = document.createElement("div");
+        el.className = "odds-item" + (m.matched ? "" : " dim");
+        const stMap = { scheduled: ["UPCOMING", "accent"], live: ["LIVE", "tie"], finished: ["FINAL", ""], abandoned: ["ABN", "loss"] };
+        const [stLabel, stCls] = stMap[m.status] || [String(m.status || "").toUpperCase(), ""];
+        const o = m.odds;
+        const hPrice = o && o.home_best != null ? Number(o.home_best).toFixed(2) : "—";
+        const aPrice = o && o.away_best != null ? Number(o.away_best).toFixed(2) : "—";
+        const hBook = o && o.home_book ? o.home_book : "";
+        const aBook = o && o.away_book ? o.away_book : "";
+        const mp = _computeModelMatchupProb(m);
+
+        let footLeft = m.matched ? "Model ready — tap to load" : "Not in model leagues";
+        let edgeHtml = "";
+        if (mp && o && o.home_best && o.away_best) {
+          const eH = mp.pHome - (1 / o.home_best);
+          const eA = mp.pAway - (1 / o.away_best);
+          const bestSide = eH >= eA ? { name: m.home_team, edge: eH, fair: 1 / mp.pHome, price: o.home_best } : { name: m.away_team, edge: eA, fair: 1 / mp.pAway, price: o.away_best };
+          footLeft = `Model: ${(mp.pHome * 100).toFixed(0)}% / ${(mp.pAway * 100).toFixed(0)}% (fair ${(1/mp.pHome).toFixed(2)} / ${(1/mp.pAway).toFixed(2)})${mp.homeApplied ? " · incl. home" : ""}`;
+          const isVal = m.status === "scheduled" && bestSide.edge >= 0.02;
+          edgeHtml = `<span class="odds-edge-chip ${isVal ? "val" : "flat"}">${isVal ? "VALUE · " : ""}${bestSide.name.split(" ").slice(-1)[0]} ${bestSide.edge >= 0 ? "+" : ""}${(bestSide.edge * 100).toFixed(1)}%</span>`;
+        } else if (m.result) {
+          footLeft = `Result: ${m.result}`;
+        }
+
+        el.innerHTML = `
+          <div class="odds-item-top">
+            <span class="odds-item-meta"><span class="badge ${stCls}" style="padding:2px 7px; font-size:0.65rem;">${stLabel}</span> ${escapeHtml(m.tournament || "")}</span>
+            <span class="odds-item-meta">${escapeHtml(_fmtStartTime(m.start_time_utc))}</span>
+          </div>
+          <div class="odds-item-teams">
+            <div class="odds-side">
+              <span class="odds-team-name">${escapeHtml(m.home_raw || m.home_team)}</span>
+              <span class="odds-price-line">${hPrice} ${_moveArrow(o && o.home_move)} <span class="odds-book">${escapeHtml(hBook)}</span></span>
+            </div>
+            <span class="odds-vs">vs</span>
+            <div class="odds-side right">
+              <span class="odds-team-name">${escapeHtml(m.away_raw || m.away_team)}</span>
+              <span class="odds-price-line"><span class="odds-book">${escapeHtml(aBook)}</span> ${_moveArrow(o && o.away_move)} ${aPrice}</span>
+            </div>
+          </div>
+          <div class="odds-item-foot">
+            <span>${escapeHtml(footLeft)}</span>
+            ${edgeHtml}
+          </div>
+        `;
+        if (m.matched) {
+          el.addEventListener("click", () => loadOddsMatchIntoUI(m));
+        }
+        list.appendChild(el);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function initLiveOdds() {
+      const toggle = $("liveOddsToggle");
+      if (toggle) {
+        toggle.addEventListener("click", () => {
+          showAllOdds = !showAllOdds;
+          renderLiveOdds();
+        });
+      }
+      fetch("./live_odds.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          LIVE_ODDS = d;
+          renderLiveOdds();
+        })
+        .catch(() => {});
+    }
+
     fetch("./data.json")
       .then((r) => r.json())
       .then((json) => {
@@ -1626,6 +1833,7 @@
         $("updatedAt").textContent = `Updated ${json.generated_at}`;
         populateCompDropdown();
         $("loading").style.display = "none";
+        initLiveOdds();
         $("content").style.display = "flex";
         selectCompetition(json.order[0]);
       })

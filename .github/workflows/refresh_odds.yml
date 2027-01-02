@@ -1,0 +1,45 @@
+name: "Refresh Live OddsPortal Odds"
+
+on:
+  schedule:
+    # Runs every 2 hours (UTC) to keep BBL, Super Smash & international odds fresh
+    - cron: "5 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oddsportal-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-odds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install minimal dependencies
+        run: pip install requests cryptography
+
+      - name: Fetch today & tomorrow OddsPortal odds and build web JSONs
+        run: python scripts/build_live_odds.py
+
+      - name: Commit updated live odds JSONs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/men/live_odds.json docs/live_odds.json data/oddsportal/cricket_odds_latest.json data/oddsportal/cricket_odds_tomorrow.json
+          if git diff --cached --quiet; then
+            echo "No odds changes detected."
+          else
+            git commit -m "chore: refresh live OddsPortal cricket odds"
+            git push
+          fi
