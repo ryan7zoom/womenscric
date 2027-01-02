@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "scraped_at_utc": "2027-01-02T05:43:55Z",
+  "source": {
+    "site": "https://www.oddsportal.com/cricket/",
+    "sport": "cricket",
+    "sport_id": 13,
+    "listing_endpoint": "https://www.oddsportal.com/proxy/ajax-nextgames/13/2/2/20270102.dat",
+    "listing_total": 9,
+    "listing_pages": 1,
+    "bookmaker_hash": "X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X0X512X0X0X0X0X0X0X0X0X0X2048X0X0X0X0X0X0X0X0X8388608X2560X0X32",
+    "note": "Unofficial public web endpoints used by the Odds Portal cricket page. Responses are encoded/encrypted; this script decodes them directly without a browser. Best odds are the prices available to the requesting IP's Odds Portal bookmaker set."
+  },
+  "filters": {
+    "date": "2027-01-02",
+    "women_only": false,
+    "scheduled_only": false,
+    "tournament": null
+  },
+  "counts": {
+    "listing_total": 9,
+    "returned": 9,
+    "with_odds": 9,
+    "scheduled": 1,
+    "live": 3,
+    "finished": 1,
+    "abandoned": 4,
+    "women": 3
+  },
+  "matches": [
+    {
+      "event_key": "0Gi4kpce",
+      "event_id": 11584367,
+      "url": "https://www.oddsportal.com/cricket/h2h/canterbury-magicians-jTE9iXo5/central-hinds-8lsMji1B/#0Gi4kpce",
+      "start_time_utc": "2027-01-01T23:00:00Z",
+      "start_timestamp": 1798844400,
+      "home_team": "Central Hinds W",
+      "away_team": "Canterbury Magicians W",
+      "tournament": "Super Smash Women",
+      "tournament_url": "super-smash-women",
+      "country": "New Zealand",
+      "status": "Abandoned",
+      "status_id": 37,
+      "is_scheduled": false,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": true,
+      "is_womens": true,
+      "home_result": "",
+      "away_result": "",
+      "result": "Abn.",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 2,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Central Hinds W",
+              "active": true,
+              "best_odds": 1.57,
+              "average_odds": 1.54,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.55,
+              "previous_best_odds": 1.55,
+              "movement": "up",
+              "outcome_id": "b1grfx2rrhkx0xu2fbp"
+            },
+            {
+              "side": "away",
+              "team": "Canterbury Magicians W",
+              "active": true,
+              "best_odds": 2.45,
+              "average_odds": 2.38,
+              "bookmaker_count": 2,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.05,
+              "previous_best_odds": 2.25,
+              "movement": "up",
+              "outcome_id": "b1grfx2rrhkx0xu2fbr"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "S2gdi6Sr",
+      "event_id": 11584365,
+      "url": "https://www.oddsportal.com/cricket/h2h/auckland-hearts-d6F5hDWb/northern-brave-jDWQkBGH/#S2gdi6Sr",
+      "start_time_utc": "2027-01-01T23:00:00Z",
+      "start_timestamp": 1798844400,
+      "home_team": "Northern Brave W",
+      "away_team": "Auckland Hearts W",
+      "tournament": "Super Smash Women",
+      "tournament_url": "super-smash-women",
+      "country": "New Zealand",
+      "status": "Finished",
+      "status_id": 3,
+      "is_scheduled": false,
+      "is_live": false,
+      "is_finished": true,
+      "is_abandoned": false,
+      "is_womens": true,
+      "home_result": "141",
+      "away_result": "111",
+      "result": "141:111",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 3,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Northern Brave W",
+              "active": true,
+              "best_odds": 1.71,
+              "average_odds": 1.69,
+              "bookmaker_count": 3,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.71,
+              "previous_best_odds": 1.74,
+              "movement": "down",
+              "outcome_id": "b1grdx2rrhkx0xu2fbl"
+            },
+            {
+              "side": "away",
+              "team": "Auckland Hearts W",
+              "active": true,
+              "best_odds": 2.05,
+              "average_odds": 2.05,
+              "bookmaker_count": 3,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.0,
+              "previous_best_odds": 2.0,
+              "movement": "up",
+              "outcome_id": "b1grdx2rrhkx0xu2fbn"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "nXkCmOR7",
+      "event_id": 11584369,
+      "url": "https://www.oddsportal.com/cricket/h2h/otago-sparks-U3VUlVVN/wellington-blaze-xUUYmkoU/#nXkCmOR7",
+      "start_time_utc": "2027-01-01T23:30:00Z",
+      "start_timestamp": 1798846200,
+      "home_team": "Wellington Blaze W",
+      "away_team": "Otago Sparks W",
+      "tournament": "Super Smash Women",
+      "tournament_url": "super-smash-women",
+      "country": "New Zealand",
+      "status": "Abandoned",
+      "status_id": 37,
+      "is_scheduled": false,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": true,
+      "is_womens": true,
+      "home_result": "",
+      "away_result": "",
+      "result": "Abn.",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 2,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Wellington Blaze W",
+              "active": true,
+              "best_odds": 1.5,
+              "average_odds": 1.45,
+              "bookmaker_count": 2,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.55,
+              "previous_best_odds": 1.45,
+              "movement": "up",
+              "outcome_id": "b1grhx2rrhkx0xu2fbt"
+            },
+            {
+              "side": "away",
+              "team": "Otago Sparks W",
+              "active": true,
+              "best_odds": 2.8,
+              "average_odds": 2.63,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 2.35,
+              "previous_best_odds": 2.55,
+              "movement": "up",
+              "outcome_id": "b1grhx2rrhkx0xu2fbv"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "nVnWg5ml",
+      "event_id": 11584305,
+      "url": "https://www.oddsportal.com/cricket/h2h/canterbury-wizards-kings-U1BNl860/central-stags-8hARmSL6/#nVnWg5ml",
+      "start_time_utc": "2027-01-02T02:45:00Z",
+      "start_timestamp": 1798857900,
+      "home_team": "Central Stags",
+      "away_team": "Canterbury Kings",
+      "tournament": "Super Smash",
+      "tournament_url": "super-smash",
+      "country": "New Zealand",
+      "status": "Abandoned",
+      "status_id": 37,
+      "is_scheduled": false,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": true,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "Abn.",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 2,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Central Stags",
+              "active": true,
+              "best_odds": 1.76,
+              "average_odds": 1.75,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.71,
+              "previous_best_odds": 1.71,
+              "movement": "up",
+              "outcome_id": "b1gphx2rrhkx0xu2f7t"
+            },
+            {
+              "side": "away",
+              "team": "Canterbury Kings",
+              "active": true,
+              "best_odds": 2.0,
+              "average_odds": 1.98,
+              "bookmaker_count": 2,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.83,
+              "previous_best_odds": 2.05,
+              "movement": "down",
+              "outcome_id": "b1gphx2rrhkx0xu2f7v"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "KrovhqI0",
+      "event_id": 11584307,
+      "url": "https://www.oddsportal.com/cricket/h2h/auckland-aces-nwMIklif/northern-brave-GM9ilnyD/inplay-odds/#KrovhqI0",
+      "start_time_utc": "2027-01-02T02:45:00Z",
+      "start_timestamp": 1798857900,
+      "home_team": "Northern Brave",
+      "away_team": "Auckland Aces",
+      "tournament": "Super Smash",
+      "tournament_url": "super-smash",
+      "country": "New Zealand",
+      "status": "1st Inning",
+      "status_id": 26,
+      "is_scheduled": false,
+      "is_live": true,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "165",
+      "away_result": "224",
+      "result": "165:224",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 2,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Northern Brave",
+              "active": true,
+              "best_odds": 1.6,
+              "average_odds": 1.58,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.58,
+              "previous_best_odds": 1.64,
+              "movement": "down",
+              "outcome_id": "b1gpjx2rrhkx0xu2f81"
+            },
+            {
+              "side": "away",
+              "team": "Auckland Aces",
+              "active": true,
+              "best_odds": 2.4,
+              "average_odds": 2.33,
+              "bookmaker_count": 2,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.05,
+              "previous_best_odds": 2.25,
+              "movement": "up",
+              "outcome_id": "b1gpjx2rrhkx0xu2f83"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "GIfsIb6N",
+      "event_id": 11869917,
+      "url": "https://www.oddsportal.com/cricket/h2h/mumbai-cricket-team-S6RGPDO0/uttar-pradesh-zoRxYG1L/inplay-odds/#GIfsIb6N",
+      "start_time_utc": "2027-01-02T03:00:00Z",
+      "start_timestamp": 1798858800,
+      "home_team": "Mumbai",
+      "away_team": "Uttar Pradesh",
+      "tournament": "Vijay Hazare Trophy",
+      "tournament_url": "vijay-hazare-trophy",
+      "country": "India",
+      "status": "1st Inning",
+      "status_id": 26,
+      "is_scheduled": false,
+      "is_live": true,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "0",
+      "away_result": "219",
+      "result": "0:219",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 1,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Mumbai",
+              "active": true,
+              "best_odds": 1.55,
+              "average_odds": 1.55,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.55,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "ba7mtx2rrhkx0xurfk3"
+            },
+            {
+              "side": "away",
+              "team": "Uttar Pradesh",
+              "active": true,
+              "best_odds": 2.3,
+              "average_odds": 2.3,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.25,
+              "previous_best_odds": 2.25,
+              "movement": "up",
+              "outcome_id": "ba7mtx2rrhkx0xurfk5"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "SEkJN2xn",
+      "event_id": 11869911,
+      "url": "https://www.oddsportal.com/cricket/h2h/chhattisgarh-x8LTx6ZO/vidarbha-4E7bZilo/inplay-odds/#SEkJN2xn",
+      "start_time_utc": "2027-01-02T03:00:00Z",
+      "start_timestamp": 1798858800,
+      "home_team": "Vidarbha",
+      "away_team": "Chhattisgarh",
+      "tournament": "Vijay Hazare Trophy",
+      "tournament_url": "vijay-hazare-trophy",
+      "country": "India",
+      "status": "1st Inning",
+      "status_id": 26,
+      "is_scheduled": false,
+      "is_live": true,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "0",
+      "away_result": "170",
+      "result": "0:170",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 1,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Vidarbha",
+              "active": true,
+              "best_odds": 1.55,
+              "average_odds": 1.55,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 1.55,
+              "previous_best_odds": null,
+              "movement": null,
+              "outcome_id": "ba7mnx2rrhkx0xurfjn"
+            },
+            {
+              "side": "away",
+              "team": "Chhattisgarh",
+              "active": true,
+              "best_odds": 2.3,
+              "average_odds": 2.3,
+              "bookmaker_count": 1,
+              "best_bookmaker": "Fanatics",
+              "opening_best_odds": 2.25,
+              "previous_best_odds": 2.25,
+              "movement": "up",
+              "outcome_id": "ba7mnx2rrhkx0xurfjp"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "S8lnjNnD",
+      "event_id": 11584309,
+      "url": "https://www.oddsportal.com/cricket/h2h/otago-volts-UTZuCcR8/wellington-firebirds-fD8em6jJ/#S8lnjNnD",
+      "start_time_utc": "2027-01-02T03:15:00Z",
+      "start_timestamp": 1798859700,
+      "home_team": "Wellington Firebirds",
+      "away_team": "Otago Volts",
+      "tournament": "Super Smash",
+      "tournament_url": "super-smash",
+      "country": "New Zealand",
+      "status": "Abandoned",
+      "status_id": 37,
+      "is_scheduled": false,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": true,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "Abn.",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 2,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Wellington Firebirds",
+              "active": true,
+              "best_odds": 1.48,
+              "average_odds": 1.48,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.55,
+              "previous_best_odds": 1.5,
+              "movement": "down",
+              "outcome_id": "b1gplx2rrhkx0xu2f85"
+            },
+            {
+              "side": "away",
+              "team": "Otago Volts",
+              "active": true,
+              "best_odds": 2.55,
+              "average_odds": 2.55,
+              "bookmaker_count": 2,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 2.25,
+              "previous_best_odds": 2.5,
+              "movement": "up",
+              "outcome_id": "b1gplx2rrhkx0xu2f87"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    },
+    {
+      "event_key": "0lHPddUr",
+      "event_id": 11117865,
+      "url": "https://www.oddsportal.com/cricket/h2h/perth-scorchers-UgkXNmRT/sydney-thunder-xQwjriCo/#0lHPddUr",
+      "start_time_utc": "2027-01-02T08:15:00Z",
+      "start_timestamp": 1798877700,
+      "home_team": "Sydney Thunder",
+      "away_team": "Perth Scorchers",
+      "tournament": "Big Bash League",
+      "tournament_url": "big-bash-league",
+      "country": "Australia",
+      "status": "Scheduled",
+      "status_id": 1,
+      "is_scheduled": true,
+      "is_live": false,
+      "is_finished": false,
+      "is_abandoned": false,
+      "is_womens": false,
+      "home_result": "",
+      "away_result": "",
+      "result": "",
+      "markets": [
+        {
+          "key": "home_away",
+          "label": "Home/Away",
+          "period": "FT including OT",
+          "betting_type_id": 3,
+          "scope_id": 1,
+          "bookmaker_count": 3,
+          "outcomes": [
+            {
+              "side": "home",
+              "team": "Sydney Thunder",
+              "active": true,
+              "best_odds": 2.25,
+              "average_odds": 2.2,
+              "bookmaker_count": 3,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 2.15,
+              "previous_best_odds": 2.3,
+              "movement": "down",
+              "outcome_id": "aj999x2rrhkx0xss815"
+            },
+            {
+              "side": "away",
+              "team": "Perth Scorchers",
+              "active": true,
+              "best_odds": 1.64,
+              "average_odds": 1.63,
+              "bookmaker_count": 3,
+              "best_bookmaker": "DraftKings",
+              "opening_best_odds": 1.68,
+              "previous_best_odds": 1.6,
+              "movement": "up",
+              "outcome_id": "aj999x2rrhkx0xss817"
+            }
+          ]
+        }
+      ],
+      "has_odds": true
+    }
+  ]
+}

@@ -98,6 +98,25 @@ Serve `/docs` via GitHub Pages (with `.nojekyll` already included) for a mobile-
 - **`.github/workflows/predict_league.yml`**: Manual predictor for franchise/domestic T20 leagues.
 - **`.github/workflows/stage1_nightly_update.yml`** / **`stage2_prematch_run.yml`**: Staged nightly update and pre-match pipeline workflows.
 
+## Cricket odds from Odds Portal
+
+The repo now includes a direct scraper for Odds Portal's current cricket
+match-winner feed:
+
+```bash
+python scripts/fetch_oddsportal_cricket.py --date today \
+  --out data/oddsportal/cricket_odds_latest.json
+```
+
+It fetches the two-way **Home/Away** market for every cricket match on the
+requested date, including best/average odds, bookmaker count, best bookmaker
+and opening/previous movement. It supports `--women-only`, `--scheduled-only`
+and `--tournament` filters. No browser or API key is needed.
+
+- Detailed API / decoding / limits: [ODDSPORTAL_CRICKET_API.md](ODDSPORTAL_CRICKET_API.md)
+- Gemini-oriented usage guide: [ODDSPORTAL_CRICKET_QUICKSTART.md](ODDSPORTAL_CRICKET_QUICKSTART.md)
+- Current sample: [data/oddsportal/cricket_odds_2027-01-02.json](data/oddsportal/cricket_odds_2027-01-02.json)
+
 ---
 
 ## Local Development

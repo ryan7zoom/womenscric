@@ -1,6 +1,7 @@
 # Core lightweight runtime (CPU-friendly)
 PyYAML>=6.0.1
 requests>=2.32.0
+cryptography>=42.0.0
 pandas>=2.2.0
 pyarrow>=17.0.0
 numpy>=1.26.4
