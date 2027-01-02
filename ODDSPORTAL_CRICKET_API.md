@@ -1,7 +1,7 @@
 # Odds Portal cricket API — scraping notes
 
-**Status:** verified against `https://www.oddsportal.com/cricket/` on 2027-01-02.  
-**Script:** [`scripts/fetch_oddsportal_cricket.py`](scripts/fetch_oddsportal_cricket.py)  
+**Status:** verified against `https://www.oddsportal.com/cricket/` on 2027-01-02.
+**Script:** [`scripts/fetch_oddsportal_cricket.py`](scripts/fetch_oddsportal_cricket.py)
 **Sample output:** [`data/oddsportal/cricket_odds_2027-01-02.json`](data/oddsportal/cricket_odds_2027-01-02.json)
 
 This is the current, lightweight way to get cricket match-winner odds from Odds Portal.
