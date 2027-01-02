@@ -25,6 +25,7 @@ data/raw/*.zip
 !data/raw/w_t20_blast.zip
 !data/raw/wcpl.zip
 data/raw/extracted/
+data/raw_men/
 
 # Local scratch logs, temp caches, and large generated artifacts
 data/cache/short_ttl/

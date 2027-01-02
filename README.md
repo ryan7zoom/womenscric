@@ -11,6 +11,31 @@ Browser-first, zero-backend prediction app and causal research pipeline for **Wo
 
 ---
 
+## Men's Cricket Predictor (Live BBL + 9 Competitions) — [`docs/men/`](docs/men/index.html)
+
+Added a strictly causal Men's Cricket system (`src/mcm/`, `scripts/build_men_web_data.py`, `docs/men/index.html`) powered by **14 Cricsheet men's archives (11,813 decisive matches)** and refreshed daily by `.github/workflows/refresh_men_data.yml`.
+
+### Key Upgrades vs Women's Baseline
+- **Franchise Home-Ground Advantage**: BBL home teams win **54.3%** (WACA 71.4%, Perth Stadium 64.0%, SCG 63.8%, Bellerive 60.9%). Adding `+40` Elo home bonus + 240d decay drops BBL Moneyline Log Loss from **`0.6912` → `0.6732`** (`AUC 0.5716 → 0.6093`, **60.0%** accuracy, beats Elo-24 in **7/9 seasons**, `p_vs_coin=0.013`, `p_vs_elo24=0.033`).
+- **13-League Time-Decayed Player Pool**: Pools ball-by-ball player stats across all 13 men's T20 leagues (~9,300 matches) with a `240d` half-life (monotonically beat unweighted cumulative lifetime sums).
+- **Venue Canonicalization & Chase Bias**: Merges renamed grounds (`Etihad`→`Marvel`, `Showground`→`ENGIE`) and surfaces per-venue chasing win % (e.g. MCG **61.0%**, Adelaide Oval **43.4%**).
+- **Joint Ridge + Student-t (`df=5`) O/U**: `m_bbl` (`MAE=23.6`, `t5=0.6793` vs Normal `0.6804`), `m_t20i` (`t5=0.6518` vs Normal `0.6561`), `m_odi` (`t5=0.6612` vs Normal `0.6643`).
+
+| Men's Competition | Clean Matches | 1st-Inn Base / MAE | Moneyline Hit Rate | Moneyline LL (vs Elo-24) | AUC | `p_vs_coin` / `p_vs_elo24` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BBL (AUS — LIVE)** | `631` | `173.5` / `23.6` | **`60.0%`** | **`0.6732`** (vs `0.6912`) | **`0.6093`** | `0.0133` / `0.0325` |
+| **T20I (Top 12)** | `1043` | `182.6` / `27.9` | **`64.7%`** | **`0.6273`** (vs `0.6348`) | **`0.6820`** | `0.0000` / `0.0333` |
+| **ODI (Top 12)** | `1765` | `277.5` / `52.5` | **`66.3%`** | **`0.6232`** (vs `0.6430`) | **`0.6920`** | `0.0000` / `0.0000` |
+| **PSL (PAK)** | `343` | `179.8` / `28.0` | `56.8%` | **`0.6808`** (vs `0.7040`) | `0.5932` | `0.0533` / `0.0058` |
+| **CPL (WI)** | `403` | `161.0` / `25.4` | `54.4%` | **`0.6808`** (vs `0.6866`) | `0.5871` | `0.0150` / `0.3317` |
+| **Super Smash (NZ)** | `243` | `183.2` / `25.8` | `59.0%` | **`0.6867`** (vs `0.6888`) | `0.5776` | `0.3425` / `0.4000` |
+| **The Hundred (ENG)** | `188` | `152.9` / `22.6` | `57.8%` | `0.6822` (vs `0.6723`) | `0.6107` | `0.0583` / `0.7075` |
+| **SA20 (RSA)** | `118` | `167.1` / `30.6` | `52.7%` | **`0.6891`** (vs `0.7123`) | `0.5146` | `0.3925` / `0.0908` |
+| **IPL (IND)** | `1201` | `195.0` / `26.9` | `50.5%` | **`0.7038`** (vs `0.7102`) | `0.5040` | `0.9808` / `0.1092` |
+| **ILT20 (UAE)** | `166` | `163.1` / `21.1` | `47.5%` | **`0.6991`** (vs `0.7150`) | `0.4737` | `0.7875` / `0.1208` |
+
+---
+
 ## Covered Competitions & Live Metrics
 
 Metrics below reflect the exported walk-forward evaluations currently in [`docs/data.json`](docs/data.json) (generated `2026-12-31 10:04 UTC`).
